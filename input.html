@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Input Data - TikTok Studio</title>
+  <link rel="stylesheet" href="input.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Data Input Dashboard</h1>
+    <p>Enter your custom mockup data here. It will instantly update the phone frame when saved.</p>
+    
+    <div class="section">
+        <h2>1. Video Information</h2>
+        <div class="grid-4">
+          <div class="input-group"><label>Month</label><input type="text" id="vid-month" value="Jun"></div>
+          <div class="input-group"><label>Date</label><input type="number" id="vid-date" value="10"></div>
+          <div class="input-group"><label>Year</label><input type="number" id="vid-year" value="2026"></div>
+          <div class="input-group"><label>Time</label><input type="time" id="vid-time" value="14:10"></div>
+          <div class="input-group"><label>Video Dur</label><input type="text" id="vid-dur" value="21.97s"></div>
+        </div>
+      </div>
+
+    <div class="section">
+      <h2>2. Engagement Data</h2>
+      <div class="grid-2">
+        <div class="input-group"><label>Views</label><input type="text" id="eng-views" value="18.3K"></div>
+        <div class="input-group"><label>Likes</label><input type="text" id="eng-likes" value="2,204"></div>
+        <div class="input-group"><label>Comments</label><input type="text" id="eng-comments" value="2"></div>
+        <div class="input-group"><label>Shares</label><input type="text" id="eng-shares" value="7"></div>
+        <div class="input-group"><label>Saves</label><input type="text" id="eng-saves" value="67"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>3. Chart X-Axis Dates</h2>
+      <div style="margin-bottom: 15px;">
+        <label>Number of days: </label>
+        <input type="number" id="num-days-input" value="7" min="2" max="14" style="width: 60px; padding: 5px; margin-left: 10px; border-radius: 4px; border: 1px solid #ccc;">
+      </div>
+      <p>Enter the dates for the bottom of the chart.</p>
+      <div class="grid-7" id="chart-dates-grid"></div>
+    </div>
+
+    <div class="section">
+      <h2>4. Key Metrics & Daily Data</h2>
+      <p>Enter the main display value, and the 7 daily data points for the chart curve.</p>
+      
+      <div class="metric-block" id="block-views" data-key="views">
+        <h3>Video Views</h3>
+        <div class="input-group"><label>Display Value</label><input type="text" class="m-val" value="18.3K"></div>
+        <h4>7-Day Chart Data</h4>
+        <div class="grid-7 m-chart"></div>
+      </div>
+
+      <div class="metric-block" id="block-playTime" data-key="playTime">
+        <h3>Total Play Time</h3>
+        <div class="input-group"><label>Display Value</label><input type="text" class="m-val" value="12h:29m"></div>
+        <h4>7-Day Chart Data (numeric)</h4>
+        <div class="grid-7 m-chart"></div>
+      </div>
+
+      <div class="metric-block" id="block-watchTime" data-key="watchTime">
+        <h3>Average Watch Time</h3>
+        <div class="input-group"><label>Display Value</label><input type="text" class="m-val" value="2.8s"></div>
+        <h4>7-Day Chart Data (numeric)</h4>
+        <div class="grid-7 m-chart"></div>
+      </div>
+
+      <div class="metric-block" id="block-fullVideo" data-key="fullVideo">
+        <h3>Watched Full Video</h3>
+        <div class="input-group"><label>Display Value</label><input type="text" class="m-val" value="1.42%"></div>
+        <h4>7-Day Chart Data (numeric)</h4>
+        <div class="grid-7 m-chart"></div>
+      </div>
+
+      <div class="metric-block" id="block-followers" data-key="followers">
+        <h3>New Followers</h3>
+        <div class="input-group"><label>Display Value</label><input type="text" class="m-val" value="15"></div>
+        <h4>7-Day Chart Data (numeric)</h4>
+        <div class="grid-7 m-chart"></div>
+      </div>
+    </div>
+
+    <div class="section">
+        <h2>5. Retention Rate Data</h2>
+        <p>Enter 12 data points for the retention curve.</p>
+        <div class="grid-6" id="retention-grid"></div>
+      </div>
+
+      <div class="section">
+        <h2>6. Traffic Sources</h2>
+        <p>Enter For You, Following, and Sound %. The rest (Search, Personal profile, Other) will be randomized.</p>
+        <div class="grid-3">
+          <div class="input-group"><label>For You (%)</label><input type="number" step="0.1" id="ts-foryou" value="98.4"></div>
+          <div class="input-group"><label>Following (%)</label><input type="number" step="0.1" id="ts-following" value="0.3"></div>
+          <div class="input-group"><label>Sound (%)</label><input type="number" step="0.1" id="ts-sound" value="0.0"></div>
+        </div>
+        <div class="grid-3" style="margin-top: 10px;">
+          <div class="input-group"><label>Personal profile</label><input type="number" step="0.1" id="ts-profile" value="0.7"></div>
+          <div class="input-group"><label>Other</label><input type="number" step="0.1" id="ts-other" value="0.6"></div>
+          <div class="input-group"><label>Search</label><input type="number" step="0.1" id="ts-search" value="0.0"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>7. Search Queries</h2>
+        <p>Enter up to 4 search queries manually.</p>
+        <div class="grid-2">
+          <div class="input-group"><label>Query 1</label><input type="text" id="sq-q1" value="Die with zero"></div>
+          <div class="input-group"><label>Percent 1 (%)</label><input type="number" step="0.1" id="sq-p1" value="50.0"></div>
+          <div class="input-group"><label>Query 2</label><input type="text" id="sq-q2" value="@diewithzero"></div>
+          <div class="input-group"><label>Percent 2 (%)</label><input type="number" step="0.1" id="sq-p2" value="37.5"></div>
+          <div class="input-group"><label>Query 3</label><input type="text" id="sq-q3" value="die with zero"></div>
+          <div class="input-group"><label>Percent 3 (%)</label><input type="number" step="0.1" id="sq-p3" value="12.5"></div>
+          <div class="input-group"><label>Query 4</label><input type="text" id="sq-q4" value=""></div>
+          <div class="input-group"><label>Percent 4 (%)</label><input type="number" step="0.1" id="sq-p4" value=""></div>
+        </div>
+      </div>
+
+      
+      <div class="section">
+        <h2>8. Viewers Data</h2>
+        <p>Enter data for the new Viewers tab.</p>
+        <div class="grid-4">
+          <div class="input-group"><label>Total Viewers</label><input type="text" id="v-tot" value="18.2K"></div>
+          <div class="input-group"><label>Diff vs 1d ago</label><input type="text" id="v-diff" value="+1.6K"></div>
+        </div>
+        
+        <h3>Viewer Types (%)</h3>
+        <div class="grid-4">
+          <div class="input-group"><label>New</label><input type="number" id="v-new" value="79"></div>
+          <div class="input-group"><label>Returning</label><input type="number" id="v-ret" value="21"></div>
+          <div class="input-group"><label>Non-followers</label><input type="number" id="v-non" value="100"></div>
+          <div class="input-group"><label>Followers</label><input type="number" id="v-fol" value="0"></div>
+        </div>
+
+        <h3>Gender (%)</h3>
+        <div class="grid-4">
+          <div class="input-group"><label>Male</label><input type="number" id="v-gm" value="72"></div>
+          <div class="input-group"><label>Female</label><input type="number" id="v-gf" value="28"></div>
+          <div class="input-group"><label>Other</label><input type="number" id="v-go" value="0"></div>
+        </div>
+
+        <h3>Age (%)</h3>
+        <div class="grid-4">
+          <div class="input-group"><label>18 - 24</label><input type="number" id="v-a1" value="42"></div>
+          <div class="input-group"><label>25 - 34</label><input type="number" id="v-a2" value="45"></div>
+          <div class="input-group"><label>35 - 44</label><input type="number" id="v-a3" value="7"></div>
+          <div class="input-group"><label>45 - 54</label><input type="number" id="v-a4" value="3"></div>
+          <div class="input-group"><label>55+</label><input type="number" id="v-a5" value="3"></div>
+        </div>
+
+        <h3>Locations</h3>
+        <div class="grid-4">
+          <div class="input-group"><label>Loc 1 Name</label><input type="text" id="vl-n1" value="Indonesia"></div>
+          <div class="input-group"><label>Loc 1 (%)</label><input type="number" step="0.1" id="vl-p1" value="87.3"></div>
+          <div class="input-group"><label>Loc 2 Name</label><input type="text" id="vl-n2" value="Australia"></div>
+          <div class="input-group"><label>Loc 2 (%)</label><input type="number" step="0.1" id="vl-p2" value="1.7"></div>
+          <div class="input-group"><label>Loc 3 Name</label><input type="text" id="vl-n3" value="United States"></div>
+          <div class="input-group"><label>Loc 3 (%)</label><input type="number" step="0.1" id="vl-p3" value="1.5"></div>
+          <div class="input-group"><label>Loc 4 Name</label><input type="text" id="vl-n4" value="Brazil"></div>
+          <div class="input-group"><label>Loc 4 (%)</label><input type="number" step="0.1" id="vl-p4" value="0.5"></div>
+          <div class="input-group"><label>Loc 5 Name</label><input type="text" id="vl-n5" value="Japan"></div>
+          <div class="input-group"><label>Loc 5 (%)</label><input type="number" step="0.1" id="vl-p5" value="0.3"></div>
+          <div class="input-group"><label>Loc 6 Name</label><input type="text" id="vl-n6" value="South Africa"></div>
+          <div class="input-group"><label>Loc 6 (%)</label><input type="number" step="0.1" id="vl-p6" value="0.2"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+      <button id="btn-save" class="btn-primary">Save & Apply to Mockup</button>
+      <button id="btn-auto" class="btn-secondary" style="background:#1D55E5; color:white; border:none; margin-left:10px;">Auto-Calculate Metrics</button>
+      <button id="btn-reset" class="btn-secondary">Reset to Default</button>
+      <span id="save-msg" style="display:none; color: #4CAF50; margin-left: 15px; font-weight: bold;">Saved successfully! You can go back to the mockup tab.</span>
+    </div>
+  </div>
+  <script src="input.js"></script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Studio - Analytics</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@300..900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles-new.css">
+    <style>
+    /* ══ APP HEADER ══ */
+    .app-header {
+      height: 50px;
+      background: #f4f5f6; /* Exact TikTok cool grey */
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px 0 16px; /* Reduced right padding */
+      flex-shrink: 0;
+      z-index: 100;
+      position: relative;
+      transform: translateZ(0);
+    }
+
+    .hdr-center {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .hdr-title-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: #161823;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+
+    .hdr-studio {
+      display: flex; align-items: center; gap: 4px;
+      background: #ffffff; border: 1px solid #e5e5e5; border-radius: 20px;
+      padding: 4px 8px 4px 6px;
+      font-size: 12px; font-weight: 600; color: #161823;
+      cursor: pointer; flex-shrink: 0;
+    }
+    </style>
+</head>
+<body>
+
+<a href="input.html" target="_blank" class="input-data-btn">Input Data</a>
+
+<div class="phone-wrap">
+  <div class="ext-tabs">
+    <button id="extTabOverview" class="ext-tab-btn active">Overview</button>
+    <button id="extTabViewers" class="ext-tab-btn">Viewers</button>
+  </div>
+  <div class="phone">
+
+    <!-- ══ NOTCH ══ -->
+    <div class="notch"></div>
+
+    <!-- ══ STATUS BAR ══ -->
+    <div class="status-bar">
+      <div class="sb-left">
+        <span class="sb-time">8:54</span>
+        <div class="bri-badge"><span class="bri">BRI</span><span class="bri-mo">mo</span></div>
+        <div class="sb-dots"><span></span><span></span><span></span></div>
+      </div>
+      <div class="sb-right">
+        <div class="sig-bars">
+          <span class="sig s1"></span><span class="sig s2"></span>
+          <span class="sig s3"></span><span class="sig s4"></span>
+        </div>
+        <svg class="wifi-svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
+        </svg>
+        <div class="bat">
+          <span class="bat-pct">91</span>
+          <div class="bat-body"><div class="bat-fill" style="width:91%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ APP HEADER ══ -->
+    <div class="app-header">
+      <button class="hdr-back">
+        <img src="Image reference/back icon.jpeg" style="width: 24px; height: 24px; object-fit: contain; display: block; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; transform: translateZ(0);">
+      </button>
+      <div class="hdr-center">
+        <h1 class="hdr-title-text">Video an...</h1>
+      </div>
+      <button class="hdr-studio">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M10 11C12.2091 11 14 9.20914 14 7C14 4.79086 12.2091 3 10 3C7.79086 3 6 4.79086 6 7C6 9.20914 7.79086 11 10 11Z"/>
+          <path d="M10 13C6.68629 13 1 14.6569 1 18V21H14.5V18C14.5 16.5 14.5 15.5 10 13Z"/>
+          <path d="M19.5 10L21 14H25L21.5 16.5L22.5 21L19.5 18L16.5 21L17.5 16.5L14 14H18L19.5 10Z"/>
+        </svg>
+        <span>TikTok Studio</span>
+      </button>
+    </div>
+
+    <!-- ══ SCROLLABLE CONTENT ══ -->
+    <div class="page-scroll" style="overflow-x: hidden;">
+
+      <!-- VIDEO INFO (scrolls away) -->
+      <div class="vid-section">
+        <div class="vid-thumb-wrap">
+          <div class="vid-thumb" id="vidThumb">
+
+            <!-- Placeholder: shown before any image is loaded -->
+            <div class="thumb-placeholder" id="thumbPlaceholder">
+              <svg class="thumb-ico" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <circle cx="12" cy="12" r="3.5"/>
+                <path d="M3 9h2l2-2h10l2 2h2"/>
+              </svg>
+              <span class="thumb-txt">Tap to add<br>thumbnail</span>
+              <span class="thumb-fmt">JPG · PNG</span>
+            </div>
+
+            <!-- Hidden file input (triggered on thumb click) -->
+            <input type="file" accept="image/jpeg,image/png,image/webp" id="thumbInput" style="display:none">
+
+            <!-- Actual image element (shown after upload) -->
+            <img class="thumb-img" id="thumbImg" alt="Thumbnail">
+
+            <!-- Overlaid text/info — only visible when has-image class is present -->
+            <div class="vt-overlay">
+              <div class="vt-mid"></div>
+            </div>
+            <div class="vt-watermark"></div>
+            <span class="vt-dur" id="txt-vt-dur">21.97s</span>
+
+          </div>
+        </div>
+        <p class="vid-date">Posted on Jun 10, 2026, 2:10 PM</p>
+        <div class="engage-row">
+          <!-- Views (play triangle) -->
+          <div class="eng-col">
+            <img class="eng-ico" id="ico-views" src="Image reference/Views icon.jpeg" alt="Views">
+            <span id="txt-eng-views">18K</span>
+          </div>
+          <div class="eng-sep"></div>
+          <!-- Likes (heart) -->
+          <div class="eng-col">
+            <img class="eng-ico" id="ico-likes" src="Image reference/Likes icon.jpeg" alt="Likes">
+            <span id="txt-eng-likes">2,204</span>
+          </div>
+          <div class="eng-sep"></div>
+          <!-- Comment (speech bubble) -->
+          <div class="eng-col">
+            <img class="eng-ico" id="ico-comment" src="Image reference/Comment icon.jpeg" alt="Comment">
+            <span id="txt-eng-comments">2</span>
+          </div>
+          <div class="eng-sep"></div>
+          <!-- Share (arrow) -->
+          <div class="eng-col">
+            <img class="eng-ico" id="ico-share" src="Image reference/Share icon.jpeg" alt="Share">
+            <span id="txt-eng-shares">7</span>
+          </div>
+          <div class="eng-sep"></div>
+          <!-- Save (bookmark) -->
+          <div class="eng-col">
+            <img class="eng-ico" id="ico-save" src="Image reference/Save icon.jpeg" alt="Save">
+            <span id="txt-eng-saves">67</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB BAR — sticky -->
+        <div class="tabs-bar-wrap">
+          <div class="tabs-bar">
+            <a href="#" class="tab-btn">Inspiration</a>
+            <a href="#" class="tab-btn active" id="tabOverview">Overview</a>
+            <a href="#" class="tab-btn" id="tabViewers">Viewers</a>
+            <a href="#" class="tab-btn">Engagement</a>
+            <div class="nav-indicator" id="navIndicator"></div>
+          </div>
+        </div>
+
+      <!-- CARDS -->
+      
+      <div id="swipeWrapper" style="display: flex; width: 200%; transform: translateX(0%); will-change: transform;">
+        <div class="swipe-pane" style="width: 50%;">
+          <div class="cards-area">
+
+        <!-- KEY METRICS CARD -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <h2 class="card-ttl">Key metrics</h2>
+              <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </div>
+          </div>
+          <p class="card-sub">Updated on 6/19/2026.</p>
+
+          <div class="metrics-grid">
+            <div class="mc active" data-metric="views">
+              <div class="mc-lbl">Video views</div>
+              <div class="mc-val" id="v-views">18.3K</div>
+            </div>
+            <div class="mc" data-metric="playtime">
+              <div class="mc-lbl">Total play time</div>
+              <div class="mc-val" id="v-playtime">12h:29m:26s</div>
+            </div>
+            <div class="mc" data-metric="watchtime">
+              <div class="mc-lbl">Average watch time</div>
+              <div class="mc-val" id="v-watchtime">2.8s</div>
+            </div>
+            <div class="mc" data-metric="fullvideo">
+              <div class="mc-lbl">Watched full video</div>
+              <div class="mc-val" id="v-fullvideo">1.42%</div>
+            </div>
+            <div class="mc mc-solo" data-metric="followers">
+              <div class="mc-lbl">New followers</div>
+              <div class="mc-val" id="v-followers">15</div>
+            </div>
+          </div>
+
+          <!-- CHART — labels inside SVG for perfect grid alignment -->
+          <div class="chart-box" style="position: relative;">
+            <div id="mc-tooltip" style="display:none; position:absolute; top: -15px; left: 0; background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 6px 10px; font-size: 12.5px; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transform: translateX(-50%); pointer-events: none; text-align: center; color: #161823; z-index: 10;">
+                <span id="mct-date" style="display:block; font-size: 11px; color: #888; font-weight: 500; margin-bottom: 2px;"></span>
+                <span id="mct-val"></span>
+              </div>
+            <svg id="mainChart" width="100%" height="180" viewBox="0 0 320 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="cgGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#0075DC" stop-opacity="0.20"/>
+                  <stop offset="75%"  stop-color="#0075DC" stop-opacity="0.05"/>
+                  <stop offset="100%" stop-color="#0075DC" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid lines at y=15, 65, 115, 165 -->
+              <line class="cg-grid" x1="10"  y1="15"  x2="295" y2="15"  stroke-dasharray="4 2"/>
+              <line class="cg-grid" x1="10"  y1="65"  x2="295" y2="65"  stroke-dasharray="4 2"/>
+              <line class="cg-grid" x1="10"  y1="115" x2="295" y2="115" stroke-dasharray="4 2"/>
+              <!-- X-axis baseline -->
+              <line class="cg-axis" x1="10"  y1="165" x2="295" y2="165"/>
+              <!-- Y-axis labels -->
+              <text class="cg-lbl" x="302" y="15"  dominant-baseline="middle" id="cg-yh">5.3K</text>
+              <text class="cg-lbl" x="302" y="65"  dominant-baseline="middle" id="cg-ym">3.5K</text>
+              <text class="cg-lbl" x="302" y="115" dominant-baseline="middle" id="cg-yl">1.8K</text>
+              <!-- Fill area -->
+              <path id="cgFill" fill="url(#cgGrad)" d=""/>
+              <!-- Interactive Vertical Line -->
+              <line id="mc-vline" x1="10" y1="15" x2="10" y2="165" stroke="#dcdcdc" stroke-dasharray="4 2" stroke-width="1.5" style="display:none; pointer-events:none;"/>
+              <!-- Chart line -->
+              <polyline id="cgLine" fill="none" stroke="#0075DC" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" points=""/>
+              <!-- Dynamic dots container -->
+              <g id="cgDots"></g>
+            </svg>
+            <div class="cg-xaxis" id="chart-dates">
+              <span>Jun 10</span>
+              <span>Jun 16</span>
+            </div>
+          </div>
+
+          <div class="chart-note">
+            <p>Chart shows the data trend during the first 7 days<br>after posting.</p>
+          </div>
+        </div>
+
+        <!-- RETENTION RATE CARD -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <h2 class="card-ttl">Retention rate</h2>
+              <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </div>
+          </div>
+          <p class="ret-bold" id="retAvgWatch">On average, viewers watched 13% of your<br>video.</p>
+          <p class="ret-detail">Most viewers stopped watching at 0:02. Check<br>out the moment in your video where most<br>viewers lost interest.</p>
+
+          <input type="file" accept="video/mp4,video/quicktime,video/webm" id="retInput" style="display:none">
+          <div class="ret-player" id="retPlayer">
+            <div class="thumb-placeholder" id="retPlaceholder">
+              <svg class="thumb-ico" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <circle cx="12" cy="12" r="3.5"/>
+                <path d="M3 9h2l2-2h10l2 2h2"/>
+              </svg>
+              <span class="thumb-txt">Tap to add<br>video</span>
+              <span class="thumb-fmt">MP4 · MOV</span>
+            </div>
+            
+            <video class="ret-img" id="retVid" loop playsinline style="display:none; width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; z-index:1;"></video>
+            
+            <div id="retOverlays" style="display:none; flex-direction:column; width:100%; height:100%; position:absolute; top:0; left:0; z-index:2; transition: opacity 0.2s;">
+              <div class="rp-top"></div>
+              <div class="rp-scene">
+                <div class="rp-watermark"></div>
+              </div>
+              <div class="rp-playbtn" id="playBtn">
+                <svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+              </div>
+              <div class="rp-caption"></div>
+            </div>
+          </div>
+
+          <div class="ret-svg-wrap">
+            <svg id="retChart" width="100%" height="80" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="retGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   stop-color="#0075DC" stop-opacity="0.18"/>
+                  <stop offset="100%" stop-color="#0075DC" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <line class="cg-grid" x1="8" y1="15" x2="258" y2="15" stroke-dasharray="4 2"/>
+              <line class="cg-grid" x1="8" y1="42.5" x2="258" y2="42.5" stroke-dasharray="4 2"/>
+              <line class="cg-axis" x1="8" y1="70" x2="258" y2="70"/>
+              <text class="cg-lbl" x="264" y="15" dominant-baseline="middle">100%</text>
+              <text class="cg-lbl" x="264" y="42.5" dominant-baseline="middle">50%</text>
+              <path id="retFill" fill="url(#retGrad)" d="M 8,15 C 25,15 32,60 38,67 L 258,67 L 258,70 L 8,70 Z"/>
+              <path id="retCurve" fill="none" stroke="#0075DC" stroke-width="1.2" stroke-linecap="round" d="M 8,15 C 25,15 32,60 38,67 L 258,67"/>
+              <g id="retDotsGroup"></g>
+              <line id="retCLine" x1="8" y1="4" x2="8" y2="70" stroke="#0075DC" stroke-width="1" stroke-opacity="0.5"/>
+              <circle id="retCDot" cx="8" cy="15" r="4.5" fill="#ffffff" stroke="#0075DC" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="scrub-wrap" id="scrubWrap">
+            <div class="scrub-track" id="scrubTrack">
+              <div class="scrub-fill" id="scrubFill" style="width:0%"></div>
+              <div class="scrub-thumb" id="scrubThumb" style="left:0%"></div>
+            </div>
+          </div>
+          <div class="scrub-labels">
+            <span id="retTimeLabel" class="scrub-lbl-l">00:00:00 (100%)</span>
+            <span id="retTimeTotal" class="scrub-lbl-r">00:22</span>
+          </div>
+        </div>
+
+        <!-- TRAFFIC SOURCES CARD -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <h2 class="card-ttl">Traffic sources</h2>
+              <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </div>
+          </div>
+          <div class="bar-list" id="traffic-sources-list">
+            <!-- Dynamically injected by script.js -->
+          </div>
+        </div>
+
+        <!-- SEARCH QUERIES CARD -->
+        <div class="card">
+          <div class="card-hd">
+            <div class="card-hd-l">
+              <h2 class="card-ttl">Search queries</h2>
+              <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                  <line x1="12" y1="8" x2="12.01" y2="8"/>
+              </svg>
+            </div>
+          </div>
+          <div class="bar-list" id="search-queries-list">
+            <!-- Dynamically injected by script.js -->
+          </div>
+        </div>
+
+        <!-- PROMOTE CARD -->
+        <div class="promote-card">
+          <div>
+            <p class="promo-ttl">Want more traffic?</p>
+            <p class="promo-sub">Use Promote to grow your audience.</p>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#161823" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </div>
+
+      </div><!-- /cards-area -->
+        </div>
+        <div class="swipe-pane" style="width: 50%;">
+          <div class="cards-area">
+
+        
+        <!-- TOTAL VIEWERS CARD -->
+        <div class="card">
+            <div class="card-hd">
+              <div class="card-hd-l">
+                <h2 class="card-ttl">Total viewers</h2>
+                <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              </div>
+            </div>
+          <p class="v-tot" id="vTotal">18.2K</p>
+          <p class="v-diff" id="vDiff"><img src="Image reference/blue boost icon.jpeg" style="width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin-top: -4px; margin-right: -5px; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; transform: translateZ(0);"><span id="vDiffVal">+1.6K</span> <span class="v-diff-gray">(vs 1d ago)</span></p>
+        </div>
+
+        <!-- VIEWER TYPES CARD -->
+        <div class="card">
+            <div class="card-hd">
+              <div class="card-hd-l">
+                <h2 class="card-ttl">Viewer types</h2>
+                <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              </div>
+            </div>
+          
+          <div class="v-type-lbls"><span id="vtNewPct">79%</span><span id="vtRetPct">21%</span></div>
+          <div class="stacked-bar-wrap"><div class="stacked-bar sb-dark" id="vtNewBar"></div><div class="stacked-bar sb-light" id="vtRetBar"></div></div>
+          <div class="v-type-lbls v-type-lbls-btm"><span>New viewers</span><span>Returning viewers</span></div>
+
+          <div class="v-type-lbls" style="margin-top:20px;"><span id="vtNonPct">100%</span><span id="vtFolPct">0%</span></div>
+          <div class="stacked-bar-wrap"><div class="stacked-bar sb-dark" id="vtNonBar"></div><div class="stacked-bar sb-light" id="vtFolBar"></div></div>
+          <div class="v-type-lbls v-type-lbls-btm"><span>Non-followers</span><span>Followers</span></div>
+        </div>
+
+        <!-- GENDER CARD -->
+        <div class="card">
+          <h2 class="card-ttl" style="margin-bottom:20px;">Gender</h2>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 200 100" class="donut-svg">
+              <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#80BAEC" stroke-width="30"/>
+              <path id="donutMale" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#0075DC" stroke-width="30" stroke-dasharray="251.2" stroke-dashoffset="70.33"/>
+              <path id="donutSplit" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#ffffff" stroke-width="32" stroke-dasharray="2 251.2" stroke-dashoffset="-180.86"/>
+            </svg>
+          </div>
+          <div class="v-list">
+            <div class="vl-item"><div class="vl-left"><span class="vl-dot dt-male"></span>Male</div><div class="vl-right" id="vGenderMale">72%</div></div>
+            <div class="vl-item"><div class="vl-left"><span class="vl-dot dt-female"></span>Female</div><div class="vl-right" id="vGenderFemale">28%</div></div>
+            <div class="vl-item"><div class="vl-left"><span class="vl-dot dt-other"></span>Other</div><div class="vl-right" id="vGenderOther">0%<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+          </div>
+        </div>
+
+        <!-- AGE CARD -->
+        <div class="card">
+          <h2 class="card-ttl" style="margin-bottom:16px;">Age</h2>
+          <div class="v-list" id="vAgeList">
+          </div>
+        </div>
+
+        <!-- LOCATIONS CARD -->
+        <div class="card">
+          <div class="card-hd" style="margin-bottom:16px;">
+            <div class="card-hd-l">
+              <h2 class="card-ttl">Locations</h2>
+              <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </div>
+          </div>
+          <div class="v-list" id="vLocList">
+          </div>
+        </div>
+</div><!-- /cards-area -->
+        </div>
+      </div>
+
+    </div><!-- /page-scroll -->
+
+    <!-- ANDROID NAV BAR -->
+    <div class="android-nav">
+      <button class="nav-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+        </svg>
+      </button>
+      <button class="nav-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+        </svg>
+      </button>
+      <button class="nav-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="4 12 20 20 16 12 20 4 4 12"/>
+        </svg>
+      </button>
+    </div>
+
+  </div><!-- /phone -->
+
+  <!-- Custom Ice Physics Scrollbar -->
+  <div class="ice-scroll-track" id="iceScrollTrack">
+    <div class="ice-scroll-thumb" id="iceScrollThumb"></div>
+  </div>
+
+</div><!-- /phone-wrap -->
+
+<script src="script.js"></script>
+
+  <!-- Load viewers script -->
+  <script src="viewers.js"></script>
+  
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabOverview = document.getElementById("tabOverview");
+      const tabViewers = document.getElementById("tabViewers");
+      const extTabOverview = document.getElementById("extTabOverview");
+      const extTabViewers = document.getElementById("extTabViewers");
+      const swipeWrapper = document.getElementById("swipeWrapper");
+      const navIndicator = document.getElementById("navIndicator");
+
+      if (tabOverview && tabViewers && swipeWrapper) {
+        const tabsBar = document.querySelector('.tabs-bar');
+        
+        function updateNavIndicator(activeTab) {
+          if (!navIndicator || !activeTab) return;
+          const width = activeTab.offsetWidth + 20; // Replicates left: -10px; right: -10px;
+          const leftPos = activeTab.offsetLeft - 10;
+          navIndicator.style.width = width + "px";
+          navIndicator.style.left = leftPos + "px";
+        }
+
+        // Initialize indicator position (with slight delay to ensure fonts/layout are rendered)
+        setTimeout(() => updateNavIndicator(tabOverview), 50);
+
+        function centerTab(tab) {
+          if (!tabsBar || !tab) return;
+          const scrollLeft = tab.offsetLeft - (tabsBar.offsetWidth / 2) + (tab.offsetWidth / 2);
+          tabsBar.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+        }
+
+        function triggerOverview(e) {
+          if(e) e.preventDefault();
+          centerTab(tabOverview);
+          updateNavIndicator(tabOverview);
+          swipeWrapper.style.transform = "translateX(0%)";
+          tabOverview.classList.add("active");
+          tabViewers.classList.remove("active");
+          if(extTabOverview) extTabOverview.classList.add("active");
+          if(extTabViewers) extTabViewers.classList.remove("active");
+          
+          const scrollContainer = document.querySelector(".page-scroll");
+          const vidSection = document.querySelector(".vid-section");
+          if(scrollContainer && vidSection && scrollContainer.scrollTop > vidSection.offsetHeight) {
+            scrollContainer.scrollTop = vidSection.offsetHeight;
+          }
+        }
+
+        function triggerViewers(e) {
+          if(e) e.preventDefault();
+          centerTab(tabViewers);
+          updateNavIndicator(tabViewers);
+          swipeWrapper.style.transform = "translateX(-50%)";
+          tabViewers.classList.add("active");
+          tabOverview.classList.remove("active");
+          if(extTabViewers) extTabViewers.classList.add("active");
+          if(extTabOverview) extTabOverview.classList.remove("active");
+
+          const scrollContainer = document.querySelector(".page-scroll");
+          const vidSection = document.querySelector(".vid-section");
+          if(scrollContainer && vidSection && scrollContainer.scrollTop > vidSection.offsetHeight) {
+            scrollContainer.scrollTop = vidSection.offsetHeight;
+          }
+        }
+
+        tabOverview.addEventListener("click", triggerOverview);
+        tabViewers.addEventListener("click", triggerViewers);
+        if(extTabOverview) extTabOverview.addEventListener("click", triggerOverview);
+        if(extTabViewers) extTabViewers.addEventListener("click", triggerViewers);
+      }
+    });
+  </script>
+</body>
+</html>
+
+
