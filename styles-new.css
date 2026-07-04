@@ -66,7 +66,7 @@ body {
 /* ══ PHONE FRAME ══ */
 .phone {
   width: 430px;
-  height: 844px;
+  height: 932px;
   background: var(--page-bg);
   border: 11px solid #18191f;
   border-radius: 52px;
@@ -261,7 +261,7 @@ body {
 }
 
 .vid-thumb {
-  width: 76px; height: 103px;
+  width: 86px; height: 116px;
   background: #f7f7f7;
   border-radius: 12px;
   position: relative;

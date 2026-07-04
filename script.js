@@ -2,7 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const phoneWrap = document.querySelector(".phone-wrap");
   function scalePhone() {
     const pw = 430 + 22 + 80;
-    const ph = 844 + 22 + 120;
+    const ph = 932 + 22 + 120;
     const scale = Math.min(window.innerWidth / pw, window.innerHeight / ph, 0.65);
     phoneWrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
   }
