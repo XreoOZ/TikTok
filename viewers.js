@@ -1,13 +1,56 @@
 document.addEventListener("DOMContentLoaded", () => {
   const phoneWrap = document.querySelector(".phone-wrap");
+  
+  let isRotated = false;
+  const rotateBtn = document.getElementById("rotateBtn");
+  if(rotateBtn) {
+    rotateBtn.addEventListener("click", () => {
+      isRotated = !isRotated;
+      if (isRotated) {
+        phoneWrap.classList.add("is-rotated");
+        rotateBtn.textContent = "Kembalikan";
+      } else {
+        phoneWrap.classList.remove("is-rotated");
+        rotateBtn.textContent = "Miringkan";
+      }
+      scalePhone();
+    });
+  }
+
   function scalePhone() {
-    const pw = 430 + 22 + 80;
-    const ph = 932 + 22 + 120;
-    const scale = Math.min(window.innerWidth / pw, window.innerHeight / ph, 0.65);
-    phoneWrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    if (isRotated) {
+      const phRotated = 932 + 22 + 400; // 200px horizontal margin each side
+      const pwRotated = 430 + 22 + 100; // 50px vertical margin each side
+      const scale = Math.min(window.innerWidth / phRotated, window.innerHeight / pwRotated, 2.0);
+      phoneWrap.style.transform = `translate(-50%, -50%) rotate(-90deg) scale(${scale})`;
+    } else {
+      const pwNormal = 430 + 22 + 400; 
+      const phNormal = 932 + 22 + 100;
+      const scale = Math.min(window.innerWidth / pwNormal, window.innerHeight / phNormal, 0.9);
+      phoneWrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
   }
   scalePhone();
   window.addEventListener("resize", scalePhone);
+
+  let fadeTimeout;
+  function resetFade() {
+    document.querySelectorAll('.input-data-btn, .rotate-btn').forEach(btn => {
+      btn.style.opacity = '1';
+      btn.style.pointerEvents = 'auto';
+    });
+    clearTimeout(fadeTimeout);
+    fadeTimeout = setTimeout(() => {
+      if (isRotated) {
+        document.querySelectorAll('.input-data-btn, .rotate-btn').forEach(btn => {
+          btn.style.opacity = '0';
+          btn.style.pointerEvents = 'none';
+        });
+      }
+    }, 2500);
+  }
+  document.addEventListener("mousemove", resetFade);
+  resetFade();
 
   function updateStatusBarTime() {
     const now = new Date();

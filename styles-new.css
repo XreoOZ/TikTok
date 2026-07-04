@@ -33,16 +33,14 @@ body {
 
 /* ══ INPUT DATA BUTTON ══ */
 .input-data-btn {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin-left: -240px; /* Keeps it strictly to the left of the phone */
-  transform: translate(-100%, -50%);
+  position: fixed;
+  top: 30px;
+  left: 30px;
   background: linear-gradient(135deg, #0075DC, #005bb0);
   color: white;
   padding: 16px 32px;
   border-radius: 30px;
-  font-size: 18px;
+  font-family: inherit;
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 10px 25px rgba(33, 115, 186, 0.4);
@@ -50,8 +48,30 @@ body {
   z-index: 1000;
 }
 .input-data-btn:hover {
-  transform: translate(-100%, -50%) scale(1.05);
+  transform: scale(1.05);
   box-shadow: 0 15px 35px rgba(33, 115, 186, 0.6);
+}
+
+.rotate-btn {
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  padding: 16px 32px;
+  border: none;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+  z-index: 1000;
+  transition: all 0.2s ease;
+}
+.rotate-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 15px 35px rgba(16, 185, 129, 0.6);
 }
 
 /* ══ PHONE WRAPPER — absolutely centered, transform scales it ══ */
@@ -768,6 +788,23 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* ═ Rotated State Counter-Rotation ═ */
+.phone-wrap.is-rotated .ext-tabs {
+  right: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translateY(550px) rotate(90deg);
+}
+
+.phone-wrap.is-rotated .ice-scroll-track {
+  right: auto;
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  height: 350px; /* Fit within the 430px width of the phone vertically */
+  transform: translate(-50%, -50%) translateY(470px) rotate(90deg);
 }
 .ext-tab-btn {
   background: #fff;
