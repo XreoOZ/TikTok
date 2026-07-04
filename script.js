@@ -9,6 +9,18 @@ document.addEventListener("DOMContentLoaded", () => {
   scalePhone();
   window.addEventListener("resize", scalePhone);
 
+  function updateStatusBarTime() {
+    const now = new Date();
+    let h = now.getHours();
+    let m = now.getMinutes();
+    h = h % 12 || 12;
+    m = m < 10 ? '0' + m : m;
+    const timeStr = `${h}:${m}`;
+    document.querySelectorAll('.sb-time').forEach(el => el.textContent = timeStr);
+  }
+  updateStatusBarTime();
+  setInterval(updateStatusBarTime, 10000);
+
   const rawData = localStorage.getItem("tiktokMockupData");
   let inputData = null;
   if(rawData) {
