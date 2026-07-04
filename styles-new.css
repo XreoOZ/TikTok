@@ -65,7 +65,7 @@ body {
 
 /* ══ PHONE FRAME ══ */
 .phone {
-  width: 370px;
+  width: 430px;
   height: 844px;
   background: var(--page-bg);
   border: 11px solid #18191f;
