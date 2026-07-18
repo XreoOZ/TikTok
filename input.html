@@ -105,6 +105,12 @@
 
       <div class="section">
         <h2>7. Search Queries</h2>
+        <div style="margin-bottom: 10px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="sq-low-traffic" style="width:16px; height:16px;">
+            <strong>Tidak ada quaries (Low traffic)</strong>
+          </label>
+        </div>
         <p>Enter up to 4 search queries manually.</p>
         <div class="grid-2">
           <div class="input-group"><label>Query 1</label><input type="text" id="sq-q1" value="Die with zero"></div>
@@ -121,6 +127,16 @@
       
       <div class="section">
         <h2>8. Viewers Data</h2>
+        <div style="margin-bottom: 10px; display:flex; flex-direction:column; gap:8px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="v-processing" style="width:16px; height:16px;">
+            <strong>Processing mode (Total & Types)</strong>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="v-hide-diff" style="width:16px; height:16px;">
+            <strong>Sembunyikan "(vs 1d ago)"</strong>
+          </label>
+        </div>
         <p>Enter data for the new Viewers tab.</p>
         <div class="grid-4">
           <div class="input-group"><label>Total Viewers</label><input type="text" id="v-tot" value="18.2K"></div>
@@ -153,28 +169,27 @@
 
         <h3>Locations</h3>
         <div class="grid-4">
-          <div class="input-group"><label>Loc 1 Name</label><input type="text" id="vl-n1" value="Indonesia"></div>
-          <div class="input-group"><label>Loc 1 (%)</label><input type="number" step="0.1" id="vl-p1" value="87.3"></div>
-          <div class="input-group"><label>Loc 2 Name</label><input type="text" id="vl-n2" value="Australia"></div>
-          <div class="input-group"><label>Loc 2 (%)</label><input type="number" step="0.1" id="vl-p2" value="1.7"></div>
-          <div class="input-group"><label>Loc 3 Name</label><input type="text" id="vl-n3" value="United States"></div>
-          <div class="input-group"><label>Loc 3 (%)</label><input type="number" step="0.1" id="vl-p3" value="1.5"></div>
-          <div class="input-group"><label>Loc 4 Name</label><input type="text" id="vl-n4" value="Brazil"></div>
-          <div class="input-group"><label>Loc 4 (%)</label><input type="number" step="0.1" id="vl-p4" value="0.5"></div>
-          <div class="input-group"><label>Loc 5 Name</label><input type="text" id="vl-n5" value="Japan"></div>
-          <div class="input-group"><label>Loc 5 (%)</label><input type="number" step="0.1" id="vl-p5" value="0.3"></div>
-          <div class="input-group"><label>Loc 6 Name</label><input type="text" id="vl-n6" value="South Africa"></div>
-          <div class="input-group"><label>Loc 6 (%)</label><input type="number" step="0.1" id="vl-p6" value="0.2"></div>
+          <div class="input-group"><label>Loc 1 Name</label><input type="text" id="vl-n1" value="United States"></div>
+          <div class="input-group"><label>Loc 1 (%)</label><input type="number" step="0.1" id="vl-p1" value="82"></div>
+          <div class="input-group"><label>Loc 2 Name</label><input type="text" id="vl-n2" value="United Kingdom"></div>
+          <div class="input-group"><label>Loc 2 (%)</label><input type="number" step="0.1" id="vl-p2" value="9.4"></div>
+          <div class="input-group"><label>Loc 3 Name</label><input type="text" id="vl-n3" value="Canada"></div>
+          <div class="input-group"><label>Loc 3 (%)</label><input type="number" step="0.1" id="vl-p3" value="4.2"></div>
+          <div class="input-group"><label>Loc 4 Name</label><input type="text" id="vl-n4" value="Australia"></div>
+          <div class="input-group"><label>Loc 4 (%)</label><input type="number" step="0.1" id="vl-p4" value="3.1"></div>
+          <div class="input-group"><label>Loc 5 Name</label><input type="text" id="vl-n5" value="Germany"></div>
+          <div class="input-group"><label>Loc 5 (%)</label><input type="number" step="0.1" id="vl-p5" value="1.3"></div>
+          <div class="input-group"><label>Loc 6 Name</label><input type="text" id="vl-n6" value=""></div>
+          <div class="input-group"><label>Loc 6 (%)</label><input type="number" step="0.1" id="vl-p6" value=""></div>
         </div>
       </div>
 
       <div class="actions">
       <button id="btn-save" class="btn-primary">Save & Apply to Mockup</button>
-      <button id="btn-auto" class="btn-secondary" style="background:#1D55E5; color:white; border:none; margin-left:10px;">Auto-Calculate Metrics</button>
       <button id="btn-reset" class="btn-secondary">Reset to Default</button>
       <span id="save-msg" style="display:none; color: #4CAF50; margin-left: 15px; font-weight: bold;">Saved successfully! You can go back to the mockup tab.</span>
     </div>
   </div>
-  <script src="input.js"></script>
+  <script src="input.js?v=8"></script>
 </body>
 </html>

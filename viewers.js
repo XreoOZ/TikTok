@@ -19,8 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function scalePhone() {
     if (isRotated) {
-      const phRotated = 932 + 22 + 400; // 200px horizontal margin each side
-      const pwRotated = 430 + 22 + 100; // 50px vertical margin each side
+      const phRotated = 932 + 22 + 600; // 300px horizontal margin each side
+      const pwRotated = 430 + 22 + 260; // 130px vertical margin each side
       const scale = Math.min(window.innerWidth / phRotated, window.innerHeight / pwRotated, 2.0);
       phoneWrap.style.transform = `translate(-50%, -50%) rotate(-90deg) scale(${scale})`;
     } else {
@@ -51,6 +51,27 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   document.addEventListener("mousemove", resetFade);
   resetFade();
+  
+  const dotToggleBtn = document.getElementById("dotToggleBtn");
+  if(dotToggleBtn) {
+    dotToggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("hide-dots");
+      const isHidden = document.body.classList.contains("hide-dots");
+      
+      // Force update dots array
+      if (typeof dots !== 'undefined' && dots) {
+        dots.forEach(dot => {
+          if (dot) dot.style.display = isHidden ? "none" : "";
+        });
+      }
+      
+      // Force update retCDot
+      const retCDot = document.getElementById("retCDot");
+      if (retCDot) {
+        retCDot.style.display = isHidden ? "none" : "";
+      }
+    });
+  }
 
   function updateStatusBarTime() {
     const now = new Date();
@@ -86,26 +107,68 @@ document.addEventListener("DOMContentLoaded", () => {
       { label: "55+", pct: 3 }
     ],
     locations: [
-      { label: "Indonesia", pct: 87.3 },
-      { label: "Australia", pct: 1.7 },
-      { label: "United States", pct: 1.5, arrow: true },
-      { label: "Brazil", pct: 0.5 },
-      { label: "Japan", pct: 0.3 },
-      { label: "South Africa", pct: 0.2 },
-      { label: "China", pct: 0.1 },
-      { label: "Israel", pct: 0.1 },
-      { label: "Singapore", pct: 0.1 },
-      { label: "Taiwan", pct: 0.1 },
-      { label: "Other", pct: 8.1, arrow: true }
+      { label: "United States", pct: 82.0 },
+      { label: "United Kingdom", pct: 9.4 },
+      { label: "Canada", pct: 4.2 },
+      { label: "Australia", pct: 3.1 },
+      { label: "Germany", pct: 1.3 }
     ]
   };
 
   const storedData = JSON.parse(localStorage.getItem("tiktokMockupData"));
   const data = (storedData && storedData.viewers) ? storedData.viewers : DEFAULT_VIEWERS;
+  
+  // Drag to scroll for tabs-bar
+  const tabsBar = document.querySelector('.tabs-bar');
+  if (tabsBar) {
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+    tabsBar.addEventListener('mousedown', (e) => {
+      isDown = true;
+      startX = e.pageX - tabsBar.offsetLeft;
+      scrollLeft = tabsBar.scrollLeft;
+    });
+    tabsBar.addEventListener('mouseleave', () => { isDown = false; });
+    tabsBar.addEventListener('mouseup', () => { isDown = false; });
+    tabsBar.addEventListener('mousemove', (e) => {
+      if(!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - tabsBar.offsetLeft;
+      const walk = (x - startX) * 2;
+      tabsBar.scrollLeft = scrollLeft - walk;
+    });
+  }
 
   // 1. Total
   document.getElementById("vTotal").textContent = data.total;
   document.getElementById("vDiffVal").textContent = data.diff;
+  if (data.hideDiff) {
+    document.getElementById("vDiff").style.display = "none";
+  } else {
+    document.getElementById("vDiff").style.display = "flex";
+  }
+
+  // Processing state toggle
+  const vTotalNormal = document.getElementById("vTotalNormal");
+  const vTotalProcessing = document.getElementById("vTotalProcessing");
+  const vTypesNormalTop = document.getElementById("vTypesNormalTop");
+  const vTypesProcessingTop = document.getElementById("vTypesProcessingTop");
+  const vTypesNormalBtm = document.getElementById("vTypesNormalBtm");
+  const vTypesProcessingBtm = document.getElementById("vTypesProcessingBtm");
+
+  if (data.processing) {
+    if(vTotalNormal) vTotalNormal.style.display = "none";
+    if(vTotalProcessing) vTotalProcessing.style.display = "block";
+    if(vTypesNormalTop) vTypesNormalTop.style.display = "none";
+    if(vTypesProcessingTop) vTypesProcessingTop.style.display = "block";
+    // Non-followers / Followers remains active
+  } else {
+    if(vTotalNormal) vTotalNormal.style.display = "block";
+    if(vTotalProcessing) vTotalProcessing.style.display = "none";
+    if(vTypesNormalTop) vTypesNormalTop.style.display = "block";
+    if(vTypesProcessingTop) vTypesProcessingTop.style.display = "none";
+  }
 
   // 2. Types
   document.getElementById("vtNewPct").textContent = data.types.newPct + "%";
@@ -161,7 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // 5. Locations
   const locList = document.getElementById("vLocList");
   locList.innerHTML = "";
-  const sortedLocs = [...data.locations].sort((a,b) => b.pct - a.pct);
+  const sortedLocs = [...data.locations].filter(item => item.label && item.label.trim() !== "").sort((a,b) => b.pct - a.pct);
   sortedLocs.forEach(item => {
     let rightTxt = item.pct + "%";
     if (item.arrow || item.label === "United States") {

@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@300..900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles-new.css">
+  <link rel="stylesheet" href="styles-new.css?v=2">
+  <link rel="stylesheet" href="fonts.css">
     <style>
     /* ══ APP HEADER ══ */
     .app-header {
@@ -56,6 +57,7 @@
 
   <a href="input.html" target="_blank" class="input-data-btn">Input Data</a>
   <button id="rotateBtn" class="rotate-btn">Miringkan</button>
+  <button id="dotToggleBtn" class="rotate-btn" style="top: 90px; background: linear-gradient(135deg, #6366f1, #4f46e5);">Titik Grafik</button>
 
 <div class="phone-wrap">
   <div class="ext-tabs">
@@ -64,27 +66,30 @@
   </div>
   <div class="phone">
 
-    <!-- ══ NO NOTCH ══ -->
-
-    <!-- ══ STATUS BAR ══ -->
-    <div class="status-bar">
-      <div class="sb-left">
-        <div class="sb-time-pill"><span class="sb-time">3:59</span></div>
+    <!-- ✨ STATUS BAR ✨ -->
+    <div class="status-bar" style="padding: 12px 20px 8px 20px; display:flex; justify-content:space-between; align-items:center;">
+      <div class="sb-left" style="display:flex; align-items:center; gap:6px;">
+        <span class="sb-time" style="background-color:#ff3b30; color:#fff; padding:2px 10px; border-radius:12px; font-size:14.5px; font-weight:600; letter-spacing:0.3px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">16:57</span>
       </div>
-      <div class="sb-right">
-        <div class="sig-bars">
-          <span class="sig s1"></span><span class="sig s2"></span>
-          <span class="sig s3 dim"></span><span class="sig s4 dim"></span>
-        </div>
-        <svg class="wifi-svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/>
+      <div class="sb-right" style="display:flex; align-items:center; gap:8px;">
+        <!-- Signal bars -->
+        <svg width="22" height="16" viewBox="0 0 24 24" fill="#333">
+          <rect x="1" y="14" width="4" height="7" rx="1.5"/>
+          <rect x="7" y="10" width="4" height="11" rx="1.5"/>
+          <rect x="13" y="5" width="4" height="16" rx="1.5"/>
+          <rect x="19" y="0" width="4" height="21" rx="1.5"/>
         </svg>
-        <div class="bat">
-          <div class="bat-body">
-            <div class="bat-fill" style="width:60%"></div>
-            <div class="bat-text">60</div>
-          </div>
-        </div>
+        <!-- Wifi -->
+        <svg width="24" height="17" viewBox="0 0 24 24" fill="#333">
+          <path d="M12 4.5C7.4 4.5 3.3 6.3 0 9.1l2.3 2.8C4.8 9.8 8.2 8.3 12 8.3c3.8 0 7.2 1.5 9.7 3.6l2.3-2.8C20.7 6.3 16.6 4.5 12 4.5zm0 5C8.9 9.5 6.1 10.6 4 12.3l2.3 2.8c1.5-1.3 3.5-2.1 5.7-2.1s4.2.8 5.7 2.1l2.3-2.8c-2.1-1.7-4.9-2.8-8-2.8zm0 5c-1.5 0-2.8.5-3.9 1.3l2.3 2.8c.4-.3.9-.5 1.6-.5s1.2.2 1.6.5l2.3-2.8c-1.1-.8-2.4-1.3-3.9-1.3z"/>
+        </svg>
+        <!-- Battery -->
+        <svg width="34" height="17" viewBox="0 0 32 14" fill="none">
+          <rect x="1" y="1" width="27" height="12" rx="3.5" stroke="#777" stroke-width="1.2"/>
+          <rect x="2" y="2" width="20" height="10" rx="2" fill="#e0e0e0"/>
+          <path d="M29.5 4.5 A1 1 0 0 1 30.5 5.5 L30.5 8.5 A1 1 0 0 1 29.5 9.5" fill="#777"/>
+          <text x="14.5" y="10.8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#333" text-anchor="middle">88</text>
+        </svg>
       </div>
     </div>
 
@@ -267,9 +272,6 @@
             </div>
           </div>
 
-          <div class="chart-note">
-            <p>Chart shows the data trend during the first 7 days<br>after posting.</p>
-          </div>
         </div>
 
         <!-- RETENTION RATE CARD -->
@@ -314,7 +316,7 @@
           </div>
 
           <div class="ret-svg-wrap">
-            <svg id="retChart" width="100%" height="80" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+            <svg id="retChart" width="100%" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
               <defs>
                 <linearGradient id="retGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%"   stop-color="#0075DC" stop-opacity="0.18"/>
@@ -329,7 +331,7 @@
               <path id="retFill" fill="url(#retGrad)" d="M 8,15 C 25,15 32,60 38,67 L 258,67 L 258,70 L 8,70 Z"/>
               <path id="retCurve" fill="none" stroke="#0075DC" stroke-width="1.2" stroke-linecap="round" d="M 8,15 C 25,15 32,60 38,67 L 258,67"/>
               <g id="retDotsGroup"></g>
-              <line id="retCLine" x1="8" y1="4" x2="8" y2="70" stroke="#0075DC" stroke-width="1" stroke-opacity="0.5"/>
+              <line id="retCLine" x1="8" y1="15" x2="8" y2="70" stroke="#0075DC" stroke-width="1" stroke-opacity="0.5"/>
               <circle id="retCDot" cx="8" cy="15" r="4.5" fill="#ffffff" stroke="#0075DC" stroke-width="2"/>
             </svg>
           </div>
@@ -375,6 +377,9 @@
               </svg>
             </div>
           </div>
+          <div id="sq-low-traffic-msg" style="display:none; font-size:13px; color:#838383; margin-top:10px; line-height:1.4; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+            Each search query has low traffic at the moment. Information will be available once at least 1 query has enough traffic.
+          </div>
           <div class="bar-list" id="search-queries-list">
             <!-- Dynamically injected by script.js -->
           </div>
@@ -405,26 +410,45 @@
                 <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               </div>
             </div>
-          <p class="v-tot" id="vTotal">18.2K</p>
-          <p class="v-diff" id="vDiff"><img src="Image reference/blue boost icon.jpeg" style="width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin-top: -4px; margin-right: -5px; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; transform: translateZ(0);"><span id="vDiffVal">+1.6K</span> <span class="v-diff-gray">(vs 1d ago)</span></p>
+          <div id="vTotalNormal">
+            <p class="v-tot" id="vTotal">18.2K</p>
+            <p class="v-diff" id="vDiff"><img src="Image reference/blue boost icon.jpeg" style="width: 18px; height: 18px; object-fit: contain; vertical-align: middle; margin-top: -4px; margin-right: -5px; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; transform: translateZ(0);"><span id="vDiffVal">+1.6K</span> <span class="v-diff-gray">(vs 1d ago)</span></p>
+          </div>
+          <div id="vTotalProcessing" style="display:none; font-size:14px; color:#838383; margin-top:8px;">
+            Processing...
+          </div>
         </div>
 
         <!-- VIEWER TYPES CARD -->
         <div class="card">
-            <div class="card-hd">
+            <div class="card-hd" style="margin-bottom: 16px;">
               <div class="card-hd-l">
                 <h2 class="card-ttl">Viewer types</h2>
                 <svg class="ico-info" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
               </div>
             </div>
           
-          <div class="v-type-lbls"><span id="vtNewPct">79%</span><span id="vtRetPct">21%</span></div>
-          <div class="stacked-bar-wrap"><div class="stacked-bar sb-dark" id="vtNewBar"></div><div class="stacked-bar sb-light" id="vtRetBar"></div></div>
-          <div class="v-type-lbls v-type-lbls-btm"><span>New viewers</span><span>Returning viewers</span></div>
+          <div id="vTypesNormalTop">
+            <div class="v-type-lbls"><span id="vtNewPct">79%</span><span id="vtRetPct">21%</span></div>
+            <div class="stacked-bar-wrap"><div class="stacked-bar sb-dark" id="vtNewBar"></div><div class="stacked-bar sb-light" id="vtRetBar"></div></div>
+            <div class="v-type-lbls v-type-lbls-btm"><span>New viewers</span><span>Returning viewers</span></div>
+          </div>
 
-          <div class="v-type-lbls" style="margin-top:20px;"><span id="vtNonPct">100%</span><span id="vtFolPct">0%</span></div>
-          <div class="stacked-bar-wrap"><div class="stacked-bar sb-dark" id="vtNonBar"></div><div class="stacked-bar sb-light" id="vtFolBar"></div></div>
-          <div class="v-type-lbls v-type-lbls-btm"><span>Non-followers</span><span>Followers</span></div>
+          <div id="vTypesProcessingTop" style="display:none;">
+            <div class="v-type-lbls" style="color: #161823; font-weight:700;"><span>-%</span><span>-%</span></div>
+            <div class="stacked-bar-wrap" style="background:transparent; gap:4px; overflow:visible;">
+              <div class="stacked-bar" style="background:#e1e1e1; width:50%; border-radius:4px;"></div>
+              <div class="stacked-bar" style="background:#e1e1e1; width:50%; border-radius:4px;"></div>
+            </div>
+            <div class="v-type-lbls v-type-lbls-btm" style="color: #161823;"><span>-</span><span>-</span></div>
+          </div>
+
+          <div id="vTypesNormalBtm">
+            <div class="v-type-lbls" style="margin-top:20px;"><span id="vtNonPct">100%</span><span id="vtFolPct">0%</span></div>
+            <div class="stacked-bar-wrap"><div class="stacked-bar sb-dark" id="vtNonBar"></div><div class="stacked-bar sb-light" id="vtFolBar"></div></div>
+            <div class="v-type-lbls v-type-lbls-btm"><span>Non-followers</span><span>Followers</span></div>
+          </div>
+
         </div>
 
         <!-- GENDER CARD -->
@@ -468,24 +492,7 @@
 
     </div><!-- /page-scroll -->
 
-    <!-- ANDROID NAV BAR -->
-    <div class="android-nav">
-      <button class="nav-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <rect x="4" y="4" width="16" height="16" rx="2"/>
-        </svg>
-      </button>
-      <button class="nav-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9"/>
-        </svg>
-      </button>
-      <button class="nav-btn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <polygon points="4 12 20 20 16 12 20 4 4 12"/>
-        </svg>
-      </button>
-    </div>
+
 
   </div><!-- /phone -->
 
@@ -496,10 +503,10 @@
 
 </div><!-- /phone-wrap -->
 
-<script src="script.js"></script>
+<script src="script.js?v=9"></script>
 
   <!-- Load viewers script -->
-  <script src="viewers.js"></script>
+  <script src="viewers.js?v=10"></script>
   
   <script>
     document.addEventListener("DOMContentLoaded", () => {
@@ -513,6 +520,26 @@
       if (tabOverview && tabViewers && swipeWrapper) {
         const tabsBar = document.querySelector('.tabs-bar');
         
+        if (tabsBar) {
+          let isDown = false;
+          let startX;
+          let scrollLeft;
+          tabsBar.addEventListener('mousedown', (e) => {
+            isDown = true;
+            startX = e.pageX - tabsBar.offsetLeft;
+            scrollLeft = tabsBar.scrollLeft;
+          });
+          tabsBar.addEventListener('mouseleave', () => { isDown = false; });
+          tabsBar.addEventListener('mouseup', () => { isDown = false; });
+          tabsBar.addEventListener('mousemove', (e) => {
+            if(!isDown) return;
+            e.preventDefault();
+            const x = e.pageX - tabsBar.offsetLeft;
+            const walk = (x - startX) * 2;
+            tabsBar.scrollLeft = scrollLeft - walk;
+          });
+        }
+        
         function updateNavIndicator(activeTab) {
           if (!navIndicator || !activeTab) return;
           const width = activeTab.offsetWidth + 20; // Replicates left: -10px; right: -10px;
@@ -521,13 +548,28 @@
           navIndicator.style.left = leftPos + "px";
         }
 
-        // Initialize indicator position (with slight delay to ensure fonts/layout are rendered)
-        setTimeout(() => updateNavIndicator(tabOverview), 50);
+        // Initialize indicator position
+        updateNavIndicator(tabOverview);
+        if (document.fonts) {
+          document.fonts.ready.then(() => {
+            updateNavIndicator(document.querySelector('.tab-btn.active') || tabOverview);
+          });
+        }
 
         function centerTab(tab) {
           if (!tabsBar || !tab) return;
           const scrollLeft = tab.offsetLeft - (tabsBar.offsetWidth / 2) + (tab.offsetWidth / 2);
-          tabsBar.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+          try {
+            tabsBar.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+          } catch(e) {
+            tabsBar.scrollLeft = scrollLeft;
+          }
+          // Fallback if scrollTo failed silently
+          if (Math.abs(tabsBar.scrollLeft - scrollLeft) > 10) {
+            tabsBar.style.scrollBehavior = 'smooth';
+            tabsBar.scrollLeft = scrollLeft;
+            setTimeout(() => { tabsBar.style.scrollBehavior = 'auto'; }, 300);
+          }
         }
 
         function triggerOverview(e) {

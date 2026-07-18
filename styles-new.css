@@ -89,7 +89,7 @@ body {
   height: 932px;
   background: var(--page-bg);
   border: 11px solid #18191f;
-  border-radius: 52px;
+  border-radius: 0;
   box-shadow:
     0 0 0 2px #2c2e3c,
     0 0 0 4px #14151c,
@@ -262,6 +262,7 @@ body {
   flex: 1;
   overflow-y: scroll;
   overflow-x: clip;
+  overscroll-behavior-y: none;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   background: var(--page-bg);
@@ -435,11 +436,15 @@ body {
   display: flex;
   position: relative;
   gap: 26px;
-  padding: 0 0 0 28px;
+  padding: 0 0 0 45px;
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
   mask-image: linear-gradient(to right, black 85%, transparent 100%);
+}
+.tabs-bar::after {
+  content: "";
+  flex: 0 0 150px;
 }
 .tabs-bar::-webkit-scrollbar {
   display: none;
@@ -673,7 +678,7 @@ body {
 
 /* Scrubber */
 .scrub-wrap {
-  padding: 8px 0 5px;
+  padding: 8px 14% 5px 2.6666%;
   cursor: pointer;
 }
 .scrub-track {
@@ -688,14 +693,12 @@ body {
   position: absolute; top: 50%;
   transform: translate(-50%, -50%);
   width: 22px; height: 22px;
-  background: #ffffff;
-  border: none;
-  border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  background: #ffffff; border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
   pointer-events: none;
 }
 
-.scrub-labels { display: flex; justify-content: space-between; margin-top: 4px; }
+.scrub-labels { display: flex; justify-content: space-between; margin-top: 4px; padding: 0 14% 0 2.6666%; }
 .scrub-lbl-l { font-size: 11px; font-weight: 500; color: #888888; }
 .scrub-lbl-r { font-size: 11px; color: #888; font-weight: 500; }
 
@@ -704,7 +707,7 @@ body {
 
 .bi-row {
   display: flex; justify-content: space-between;
-  align-items: baseline; margin-bottom: 5px;
+  align-items: baseline; margin-bottom: 6px;
 }
 .bi-lbl { font-size: 13px; font-weight: 400; color: #161823; }
 .bi-val { font-size: 13px; font-weight: 700; color: #161823; font-variant-numeric: tabular-nums; }
@@ -930,7 +933,12 @@ body {
 .v-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+}
+.v-list .bi {
+  margin-bottom: 16px;
+}
+.v-list .bi:last-child {
+  margin-bottom: 0;
 }
 
 .vl-item {
@@ -939,6 +947,10 @@ body {
   align-items: center;
   font-size: 14.5px;
   color: #161823;
+  margin-bottom: 16px;
+}
+.vl-item:last-child {
+  margin-bottom: 0;
 }
 
 .vl-left {
@@ -973,4 +985,8 @@ body {
 }
 .ts-item-v:last-child {
   margin-bottom: 0;
+}
+
+body.hide-dots .cg-dot, body.hide-dots #retCDot {
+  display: none !important;
 }

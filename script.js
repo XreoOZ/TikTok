@@ -19,8 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function scalePhone() {
     if (isRotated) {
-      const phRotated = 932 + 22 + 400; // 200px horizontal margin each side
-      const pwRotated = 430 + 22 + 100; // 50px vertical margin each side
+      const phRotated = 932 + 22 + 600; // 300px horizontal margin each side
+      const pwRotated = 430 + 22 + 260; // 130px vertical margin each side
       const scale = Math.min(window.innerWidth / phRotated, window.innerHeight / pwRotated, 2.0);
       phoneWrap.style.transform = `translate(-50%, -50%) rotate(-90deg) scale(${scale})`;
     } else {
@@ -51,6 +51,27 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   document.addEventListener("mousemove", resetFade);
   resetFade();
+  
+  const dotToggleBtn = document.getElementById("dotToggleBtn");
+  if(dotToggleBtn) {
+    dotToggleBtn.addEventListener("click", () => {
+      document.body.classList.toggle("hide-dots");
+      const isHidden = document.body.classList.contains("hide-dots");
+      
+      // Force update dots array
+      if (typeof dots !== 'undefined' && dots) {
+        dots.forEach(dot => {
+          if (dot) dot.style.display = isHidden ? "none" : "";
+        });
+      }
+      
+      // Force update retCDot
+      const retCDot = document.getElementById("retCDot");
+      if (retCDot) {
+        retCDot.style.display = isHidden ? "none" : "";
+      }
+    });
+  }
 
   function updateStatusBarTime() {
     const now = new Date();
@@ -84,8 +105,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function formatYLabel(val) {
-    if(val >= 1000) return (val/1000).toFixed(1) + "K";
-    return val.toFixed(1); 
+    if(val >= 1000) {
+      let k = val / 1000;
+      return (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)) + "K";
+    }
+    return Math.round(val); 
   }
 
   let CX = [10, 57, 104, 151, 198, 245, 292];
@@ -197,15 +221,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if(inputData.searchQueries) {
       const sqList = document.getElementById("search-queries-list");
+      const sqMsg = document.getElementById("sq-low-traffic-msg");
       if(sqList) {
-        let html = "";
-        inputData.searchQueries.forEach(sq => {
-          if (sq.q && sq.q.trim() !== "") {
-            const p = parseFloat(sq.p) || 0;
-            html += `<div class="bi"><div class="bi-row"><span class="bi-lbl">${sq.q}</span><span class="bi-val">${p.toFixed(1)}%</span></div><div class="bi-track"><div class="bi-fill" style="width:${p}%"></div></div></div>`;
-          }
-        });
-        sqList.innerHTML = html;
+        if (inputData.searchQueriesLowTraffic) {
+          sqList.style.display = "none";
+          if (sqMsg) sqMsg.style.display = "block";
+        } else {
+          sqList.style.display = "flex";
+          if (sqMsg) sqMsg.style.display = "none";
+          let html = "";
+          inputData.searchQueries.forEach(sq => {
+            if (sq.q && sq.q.trim() !== "") {
+              const p = parseFloat(sq.p) || 0;
+              html += `<div class="bi"><div class="bi-row"><span class="bi-lbl">${sq.q}</span><span class="bi-val">${p.toFixed(1)}%</span></div><div class="bi-track"><div class="bi-fill" style="width:${p}%"></div></div></div>`;
+            }
+          });
+          sqList.innerHTML = html;
+        }
       }
     }
   }
@@ -254,8 +286,9 @@ document.addEventListener("DOMContentLoaded", () => {
         dot.setAttribute("cy", p.y);
         dot.setAttribute("r", "1.8");
         dot.setAttribute("fill", "#ffffff");
-        dot.setAttribute("stroke", "#2173BA");
+        dot.setAttribute("stroke", "#0075DC");
         dot.setAttribute("stroke-width", "1.2");
+        dot.style.display = document.body.classList.contains("hide-dots") ? "none" : "block";
         cgDotsGroup.appendChild(dot);
         dots.push(dot);
       });
