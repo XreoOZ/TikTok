@@ -48,11 +48,19 @@ document.addEventListener("DOMContentLoaded", () => {
       locations: [
         { label: "United States", pct: 87.6 },
         { label: "United Kingdom", pct: 6.0 },
-        { label: "Canada", pct: 3.0 },
-        { label: "Australia", pct: 2.4 },
-        { label: "Germany", pct: 1.0 },
-        { label: "", pct: 0 }
+        { label: "Canada", pct: 4.2 },
+        { label: "Australia", pct: 3.1 },
+        { label: "Germany", pct: 1.3 }
       ]
+    },
+    statusBarIcons: {
+      // Left side
+      vpn: false, location: false, lock: false, dnd: false,
+      cloud: false, message: false, messenger: false, twitter: false,
+      // Right side
+      alarm: false, bluetooth: false,
+      networkType: "wifi", // "wifi", "4g", "5g", "lte", "none"
+      signal: true, battery: true
     },
     searchQueries: [
       { q: "athxyax", p: "55.9" },
@@ -281,6 +289,7 @@ document.addEventListener("DOMContentLoaded", () => {
         newData.viewers.locations.push({ label: n, pct: p||0 });
       }
     }
+
     localStorage.setItem("tiktokMockupData", JSON.stringify(newData));
     
     const btn = document.getElementById("btn-save");

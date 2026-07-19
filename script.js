@@ -1,4 +1,49 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Populate menu icons with SVGs from the phone frame
+  const emojiSpans = document.querySelectorAll('.sb-grid .sb-opt-label .icon-emoji');
+  emojiSpans.forEach(span => {
+    const label = span.parentElement;
+    const chk = label.querySelector('input');
+    if (!chk) return;
+    
+    let iconName = "";
+    if (chk.id && chk.id.startsWith('chk-')) iconName = chk.id.replace('chk-', '');
+    else if (chk.name === 'networkType' || chk.name === 'batteryType') iconName = chk.value;
+    
+    if (iconName) {
+      let svgObj = null;
+      if (iconName === 'redclock') {
+         span.innerHTML = '<div style="width:16px; height:16px; border-radius:50%; background:#ef4444; border:1px solid #dc2626;"></div>';
+         return;
+      } else if (iconName === 'normal') {
+         svgObj = document.getElementById('sb-icon-battery');
+      } else if (iconName === 'text') {
+         svgObj = document.getElementById('sb-icon-battery-text');
+      } else if (iconName === 'none') {
+         span.innerHTML = '<div style="width:16px; height:16px; display:flex; align-items:center; justify-content:center; color:#dc2626; font-weight:bold; font-size:16px;">&times;</div>';
+         return;
+      } else {
+         svgObj = document.getElementById('sb-icon-' + iconName);
+      }
+      
+      if (svgObj) {
+         const clone = svgObj.cloneNode(true);
+         clone.style.display = 'block';
+         clone.removeAttribute('id');
+         // Prevent duplicate IDs by removing IDs from all children
+         const elementsWithId = clone.querySelectorAll('[id]');
+         elementsWithId.forEach(el => el.removeAttribute('id'));
+         span.style.display = 'flex';
+         span.style.alignItems = 'center';
+         span.style.justifyContent = 'center';
+         span.style.height = '24px';
+         clone.style.transform = 'scale(1.2)';
+         span.innerHTML = '';
+         span.appendChild(clone);
+      }
+    }
+  });
+
   const phoneWrap = document.querySelector(".phone-wrap");
   
   let isRotated = false;
@@ -73,23 +118,328 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Resize logic is now inline in HTML
+  document.addEventListener("click", (e) => {
+    const frameMenu = document.getElementById("frameMenu");
+    const resizeBtn = document.getElementById("resizeBtn");
+    if (frameMenu && resizeBtn) {
+      if (!frameMenu.contains(e.target) && e.target !== resizeBtn) {
+        frameMenu.classList.remove("show");
+      }
+    }
+  });
+
   function updateStatusBarTime() {
-    const now = new Date();
-    let h = now.getHours();
-    let m = now.getMinutes();
-    h = h % 12 || 12;
-    m = m < 10 ? '0' + m : m;
-    const timeStr = `${h}:${m}`;
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let format = 'WIB';
+    if(rawData) {
+      try {
+        const data = JSON.parse(rawData);
+        if (data && data.statusBarIcons && data.statusBarIcons.timeFormat) {
+          format = data.statusBarIcons.timeFormat;
+        }
+      } catch(e){}
+    }
+    const tz = format === 'US' ? 'America/New_York' : 'Asia/Jakarta';
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hour: format === 'US' ? 'numeric' : '2-digit',
+      minute: '2-digit',
+      hour12: format === 'US'
+    });
+    
+    let timeStr = formatter.format(new Date());
+    // Remove AM/PM because iOS status bar usually hides it or user didn't ask for it
+    timeStr = timeStr.replace(/\s*(AM|PM)\s*/i, '');
+    
     document.querySelectorAll('.sb-time').forEach(el => el.textContent = timeStr);
   }
   updateStatusBarTime();
   setInterval(updateStatusBarTime, 10000);
+  window.updateStatusBarTime = updateStatusBarTime;
 
   const rawData = localStorage.getItem("tiktokMockupData");
   let inputData = null;
   if(rawData) {
     try { inputData = JSON.parse(rawData); } catch(e){}
   }
+
+  const DEFAULT_SB_ICONS = {
+    vpn: false, location: false, lock: false, dnd: false,
+    cloud: false, message: false, messenger: false, twitter: false,
+    ig: false, wa: false, tiktok: false, tele: false, yt: false, gmail: false, phone: false, cart: false, music: false, hotspot: false, screenrec: false,
+    alarm: false, bluetooth: false, headphones: false, volte: false,
+    networkType: "wifi",
+    batteryPct: 100,
+    batteryType: "normal",
+    signalBars: 4,
+    timeFormat: "WIB",
+    signal: true, battery: true
+  };
+  
+  const sIcons = (inputData && inputData.statusBarIcons) ? inputData.statusBarIcons : DEFAULT_SB_ICONS;
+  if (sIcons.batteryPct === undefined) sIcons.batteryPct = 100;
+  if (sIcons.batteryType === undefined) sIcons.batteryType = "normal";
+  if (sIcons.signalBars === undefined) sIcons.signalBars = 4;
+  
+  const sIconsOrder = (inputData && inputData.statusBarIconsOrder) ? inputData.statusBarIconsOrder : [];
+  
+  // Set initial UI checkboxes
+  const iconIds = ["vpn", "location", "lock", "dnd", "cloud", "message", "messenger", "twitter", "ig", "wa", "tiktok", "tele", "yt", "gmail", "phone", "cart", "music", "hotspot", "screenrec", "alarm", "bluetooth", "headphones", "volte", "signal"];
+  iconIds.forEach(id => {
+    const el = document.getElementById("sb-icon-" + id);
+    const chk = document.getElementById("chk-" + id);
+    const isVisible = !!sIcons[id];
+    if (el) el.style.display = isVisible ? "block" : "none";
+    if (chk) chk.checked = isVisible;
+  });
+
+  // Red clock init
+  const chkRedClock = document.getElementById("chk-redclock");
+  if (chkRedClock) chkRedClock.checked = !!sIcons.redclock;
+  const timeEl = document.getElementById("sb-time-display");
+  if (timeEl) {
+    if (!!sIcons.redclock) {
+      timeEl.style.backgroundColor = '#ff3b30';
+      timeEl.style.color = '#fff';
+      timeEl.style.padding = '2px 10px';
+      timeEl.style.borderRadius = '12px';
+    } else {
+      timeEl.style.backgroundColor = 'transparent';
+      timeEl.style.color = '#333';
+      timeEl.style.padding = '0';
+      timeEl.style.borderRadius = '0';
+    }
+  }
+
+  // Apply initial ordering
+  const leftIconIds = ["vpn", "location", "lock", "dnd", "cloud", "message", "messenger", "twitter", "ig", "wa", "tiktok", "tele", "yt", "gmail", "phone", "cart", "music", "screenrec"];
+  sIconsOrder.forEach((iconId, idx) => {
+    const el = document.getElementById("sb-icon-" + iconId);
+    if (el && sIcons[iconId] && leftIconIds.includes(iconId)) {
+      el.style.order = idx + 1;
+    }
+  });
+
+  // Battery is special
+  const batChk = document.getElementById("chk-battery");
+  if (batChk) batChk.checked = !!sIcons.battery;
+  const elN = document.getElementById("sb-icon-battery");
+  const elT = document.getElementById("sb-icon-battery-text");
+  if (elN) elN.style.display = (sIcons.batteryType === 'normal' && sIcons.battery) ? "block" : "none";
+  if (elT) elT.style.display = (sIcons.batteryType === 'text' && sIcons.battery) ? "block" : "none";
+  const batRadios = document.getElementsByName("batteryType");
+  if (batRadios) {
+    batRadios.forEach(r => {
+      if (r.value === sIcons.batteryType) r.checked = true;
+    });
+  }
+
+  // Set initial network
+  const netTypes = ["wifi", "data", "none"];
+  netTypes.forEach(type => {
+    const el = document.getElementById("sb-icon-" + type);
+    if (el) el.style.display = (sIcons.networkType === type) ? "block" : "none";
+  });
+  const netRadios = document.getElementsByName("networkType");
+  if (netRadios) {
+    netRadios.forEach(r => {
+      if (r.value === sIcons.networkType) r.checked = true;
+    });
+  }
+
+  // Set initial time format
+  const tfRadios = document.getElementsByName("timeFormat");
+  if (tfRadios) {
+    tfRadios.forEach(r => {
+      if (r.value === (sIcons.timeFormat || 'WIB')) r.checked = true;
+    });
+  }
+
+  // Set initial signal slider
+  const sigSlider = document.getElementById("signal-slider");
+  const sigTxt = document.getElementById("signal-val-txt");
+  if (sigSlider && sigTxt) {
+    sigSlider.value = sIcons.signalBars;
+    sigTxt.innerText = sIcons.signalBars + " Bar";
+  }
+
+  function applySignalLevel(val) {
+    const bars = parseInt(val, 10);
+    for (let i = 1; i <= 4; i++) {
+      const bar = document.getElementById("signal-bar-" + i);
+      if (bar) bar.setAttribute("fill", i <= bars ? "#333" : "#e0e0e0");
+    }
+  }
+  applySignalLevel(sIcons.signalBars);
+
+  // Set initial battery slider
+  const batSlider = document.getElementById("battery-slider");
+  const batTxt = document.getElementById("battery-pct-txt");
+  if (batSlider && batTxt) {
+    batSlider.value = sIcons.batteryPct;
+    batTxt.innerText = sIcons.batteryPct + "%";
+  }
+  
+  function applyBatteryLevel(val) {
+    const rectNormal = document.getElementById("battery-level");
+    if (rectNormal) {
+      const maxW = 14;
+      rectNormal.setAttribute("width", (maxW * (val / 100)).toString());
+      rectNormal.setAttribute("fill", val <= 20 ? "#ff3b30" : "#333");
+    }
+    const rectText = document.getElementById("battery-level-text");
+    const txtVal = document.getElementById("battery-text-val");
+    if (rectText && txtVal) {
+      const maxW = 25;
+      rectText.setAttribute("width", (maxW * (val / 100)).toString());
+      rectText.setAttribute("fill", val <= 20 ? "#ff3b30" : "#e0e0e0");
+      txtVal.textContent = val;
+    }
+  }
+  applyBatteryLevel(sIcons.batteryPct);
+
+  // Global functions for inline HTML onchange
+  window.toggleSBIcon = function(id, isChecked) {
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    if (!data.statusBarIconsOrder) data.statusBarIconsOrder = [];
+    
+    data.statusBarIcons[id] = isChecked;
+
+    const leftIconIds = ["vpn", "location", "lock", "dnd", "cloud", "message", "messenger", "twitter", "ig", "wa", "tiktok", "tele", "yt", "gmail", "phone", "cart", "music", "screenrec"];
+
+    if (isChecked) {
+      if (leftIconIds.includes(id) && !data.statusBarIconsOrder.includes(id)) {
+        data.statusBarIconsOrder.push(id);
+      }
+    } else {
+      data.statusBarIconsOrder = data.statusBarIconsOrder.filter(item => item !== id);
+    }
+
+    if (id === 'battery') {
+      const type = data.statusBarIcons.batteryType || 'normal';
+      const eN = document.getElementById("sb-icon-battery");
+      const eT = document.getElementById("sb-icon-battery-text");
+      if(eN) eN.style.display = (type === 'normal' && isChecked) ? "block" : "none";
+      if(eT) eT.style.display = (type === 'text' && isChecked) ? "block" : "none";
+    } else {
+      const el = document.getElementById("sb-icon-" + id);
+      if (el) el.style.display = isChecked ? "block" : "none";
+    }
+    
+    // Apply new ordering ONLY for left icons
+    data.statusBarIconsOrder.forEach((iconId, idx) => {
+      const iconEl = document.getElementById("sb-icon-" + iconId);
+      if (iconEl && data.statusBarIcons[iconId] && leftIconIds.includes(iconId)) {
+        iconEl.style.order = idx + 1;
+      }
+    });
+    
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+  };
+  
+  window.toggleRedClock = function(isChecked) {
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.redclock = isChecked;
+    
+    const timeEl = document.getElementById("sb-time-display");
+    if (timeEl) {
+      if (isChecked) {
+        timeEl.style.backgroundColor = '#ff3b30';
+        timeEl.style.color = '#fff';
+        timeEl.style.padding = '2px 10px';
+        timeEl.style.borderRadius = '12px';
+      } else {
+        timeEl.style.backgroundColor = 'transparent';
+        timeEl.style.color = '#333';
+        timeEl.style.padding = '0';
+        timeEl.style.borderRadius = '0';
+      }
+    }
+    
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+  };
+
+  window.toggleBatteryType = function(value) {
+    const isChecked = document.getElementById("chk-battery") ? document.getElementById("chk-battery").checked : true;
+    const eN = document.getElementById("sb-icon-battery");
+    const eT = document.getElementById("sb-icon-battery-text");
+    if(eN) eN.style.display = (value === 'normal' && isChecked) ? "block" : "none";
+    if(eT) eT.style.display = (value === 'text' && isChecked) ? "block" : "none";
+    
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.batteryType = value;
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+  };
+
+  window.toggleNetwork = function(value) {
+    const types = ["wifi", "data"];
+    types.forEach(type => {
+      const el = document.getElementById("sb-icon-" + type);
+      if (el) el.style.display = (type === value) ? "block" : "none";
+    });
+    
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.networkType = value;
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+  };
+
+  window.updateBattery = function(val) {
+    const batTxt = document.getElementById("battery-pct-txt");
+    if (batTxt) batTxt.innerText = val + "%";
+    
+    applyBatteryLevel(val);
+    
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.batteryPct = parseInt(val, 10);
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+  };
+
+  window.updateSignal = function(val) {
+    const txt = document.getElementById("signal-val-txt");
+    if (txt) txt.innerText = val + " Bar";
+    
+    applySignalLevel(val);
+    
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.signalBars = parseInt(val, 10);
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+  };
+
+  window.toggleTimeFormat = function(format) {
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.timeFormat = format;
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    updateStatusBarTime();
+  };
 
   function updateAvgWatchText() {
     const retAvgWatch = document.getElementById("retAvgWatch");
@@ -107,6 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function formatYLabel(val) {
     if(val >= 1000) {
       let k = val / 1000;
+      k = Math.round(k * 10) / 10;
       return (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1)) + "K";
     }
     return Math.round(val); 
