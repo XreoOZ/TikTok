@@ -45,6 +45,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const phoneWrap = document.querySelector(".phone-wrap");
+  const showAnalyticsBtn = document.getElementById("showAnalyticsBtn");
   
   let isRotated = false;
   const rotateBtn = document.getElementById("rotateBtn");
@@ -152,16 +153,60 @@ document.addEventListener("DOMContentLoaded", () => {
     // Remove AM/PM because iOS status bar usually hides it or user didn't ask for it
     timeStr = timeStr.replace(/\s*(AM|PM)\s*/i, '');
     
-    document.querySelectorAll('.sb-time').forEach(el => el.textContent = timeStr);
+    document.querySelectorAll('.sb-time, .launcher-clock').forEach(el => el.textContent = timeStr);
   }
   updateStatusBarTime();
   setInterval(updateStatusBarTime, 10000);
   window.updateStatusBarTime = updateStatusBarTime;
 
-  const rawData = localStorage.getItem("tiktokMockupData");
   let inputData = null;
-  if(rawData) {
-    try { inputData = JSON.parse(rawData); } catch(e){}
+  const DEFAULT_FEED_TEXT = {
+    location: "Los Angeles",
+    username: "elf07",
+    postAge: "1d ago",
+    description: "Deskripsi",
+    viewsSuffix: "views",
+    privacyText: "Privacy settings"
+  };
+
+  function refreshInputDataFromStorage() {
+    const rawData = localStorage.getItem("tiktokMockupData");
+    if (!rawData) {
+      inputData = null;
+      return inputData;
+    }
+
+    try {
+      inputData = JSON.parse(rawData);
+    } catch(e) {
+      inputData = null;
+    }
+
+    return inputData;
+  }
+
+  refreshInputDataFromStorage();
+
+  function getTikTokFeedText() {
+    return {
+      ...DEFAULT_FEED_TEXT,
+      ...(inputData && inputData.feedText ? inputData.feedText : {})
+    };
+  }
+
+  function saveTikTokFeedTextPatch(patch) {
+    const data = refreshInputDataFromStorage();
+    if (!data) {
+      inputData = { feedText: { ...DEFAULT_FEED_TEXT, ...patch } };
+      return;
+    }
+    data.feedText = {
+      ...DEFAULT_FEED_TEXT,
+      ...(data.feedText || {}),
+      ...patch
+    };
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    inputData = data;
   }
 
   const DEFAULT_SB_ICONS = {
@@ -299,6 +344,24 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   applyBatteryLevel(sIcons.batteryPct);
 
+  const sourceStatusBar = document.querySelector(".phone > .status-bar");
+  const statusMirrorEls = [
+    document.getElementById("homeStatusMirror"),
+    document.getElementById("feedStatusMirror")
+  ].filter(Boolean);
+
+  function syncMirroredStatusBars() {
+    if (!sourceStatusBar || !statusMirrorEls.length) return;
+
+    statusMirrorEls.forEach(mirror => {
+      const clone = sourceStatusBar.cloneNode(true);
+      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      mirror.replaceChildren(clone);
+    });
+  }
+
+  syncMirroredStatusBars();
+
   // Global functions for inline HTML onchange
   window.toggleSBIcon = function(id, isChecked) {
     const rawData = localStorage.getItem("tiktokMockupData");
@@ -340,6 +403,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirroredStatusBars();
   };
   
   window.toggleRedClock = function(isChecked) {
@@ -366,6 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirroredStatusBars();
   };
 
   window.toggleBatteryType = function(value) {
@@ -382,6 +447,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.batteryType = value;
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirroredStatusBars();
   };
 
   window.toggleNetwork = function(value) {
@@ -398,6 +464,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.networkType = value;
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirroredStatusBars();
   };
 
   window.updateBattery = function(val) {
@@ -413,6 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.batteryPct = parseInt(val, 10);
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirroredStatusBars();
   };
 
   window.updateSignal = function(val) {
@@ -428,6 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.signalBars = parseInt(val, 10);
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirroredStatusBars();
   };
 
   window.toggleTimeFormat = function(format) {
@@ -439,6 +508,7 @@ document.addEventListener("DOMContentLoaded", () => {
     data.statusBarIcons.timeFormat = format;
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
     updateStatusBarTime();
+    syncMirroredStatusBars();
   };
 
   function updateAvgWatchText() {
@@ -572,6 +642,7 @@ document.addEventListener("DOMContentLoaded", () => {
           { label: "Other", val: parseFloat(ts.other) || 0 },
           { label: "Following", val: parseFloat(ts.following) || 0 },
           { label: "Search", val: parseFloat(ts.search) || 0 },
+          { label: "Direct messages", val: parseFloat(ts.directMessages) || 0 },
           { label: "Sound", val: parseFloat(ts.sound) || 0 }
         ];
         items.sort((a, b) => b.val - a.val);
@@ -789,6 +860,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const RET_VIDEO_STORE_NAME = "media";
   const RET_VIDEO_KEY = "retentionVideo";
   let retVideoObjectUrl = null;
+  let storedRetVideoRecord = null;
+  let tiktokFeedObjectUrl = null;
+  let pendingTikTokOpenAfterInput = false;
+  const deviceHome = document.getElementById("deviceHome");
+  const homeTikTokBtn = document.getElementById("homeTikTokBtn");
+  const homeStudioBtn = document.getElementById("homeStudioBtn");
+  const tiktokFeedScreen = document.getElementById("tiktokFeedScreen");
+  const ttFeedBackBtn = document.getElementById("ttFeedBackBtn");
+  const ttFeedVideo = document.getElementById("ttFeedVideo");
+  const ttVideoStage = document.getElementById("ttVideoStage");
+  const ttInputVideoBtn = document.getElementById("ttInputVideoBtn");
+  const hdrBackBtn = document.querySelector(".hdr-back");
+  let currentDeviceMode = "home";
 
   function openMediaDb() {
     return new Promise((resolve, reject) => {
@@ -934,6 +1018,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function applyRetVideoBlob(blob, options = {}) {
     const { thumbnailDataUrl = null, autoplay = false, persist = false } = options;
+    storedRetVideoRecord = {
+      blob,
+      thumbnailDataUrl,
+      name: blob.name || "retention-video",
+      type: blob.type || "video/mp4",
+      updatedAt: Date.now()
+    };
 
     if (retVideoObjectUrl) {
       URL.revokeObjectURL(retVideoObjectUrl);
@@ -956,6 +1047,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((dataUrl) => {
         if (retVideoObjectUrl !== url) return;
         applyVideoFrameThumbnail(dataUrl);
+        storedRetVideoRecord = { ...storedRetVideoRecord, thumbnailDataUrl: dataUrl };
 
         if (persist) {
           saveStoredRetVideo(blob, dataUrl).catch(err => {
@@ -1004,6 +1096,7 @@ document.addEventListener("DOMContentLoaded", () => {
     readStoredRetVideo()
       .then(record => {
         if (!record || !(record.blob instanceof Blob)) return;
+        storedRetVideoRecord = record;
         applyRetVideoBlob(record.blob, {
           thumbnailDataUrl: record.thumbnailDataUrl || null,
           autoplay: false,
@@ -1014,6 +1107,207 @@ document.addEventListener("DOMContentLoaded", () => {
         console.warn("Could not load saved video", err);
       });
   }
+
+  function setDeviceMode(mode) {
+    syncMirroredStatusBars();
+    currentDeviceMode = mode;
+    const isHome = mode === "home";
+    const isTikTok = mode === "tiktok";
+    if (deviceHome) deviceHome.classList.toggle("is-active", isHome);
+    if (tiktokFeedScreen) {
+      tiktokFeedScreen.classList.toggle("is-active", isTikTok);
+      tiktokFeedScreen.setAttribute("aria-hidden", isTikTok ? "false" : "true");
+    }
+    if (phoneWrap) phoneWrap.classList.toggle("device-launcher-open", mode !== "studio");
+    if (showAnalyticsBtn) showAnalyticsBtn.textContent = mode === "studio" ? "Ke menu" : "Analytic";
+
+    if (!isTikTok && ttFeedVideo) {
+      ttFeedVideo.pause();
+    }
+  }
+
+  function showTikTokNoVideo() {
+    if (ttVideoStage) ttVideoStage.classList.remove("has-video");
+    if (tiktokFeedObjectUrl) {
+      URL.revokeObjectURL(tiktokFeedObjectUrl);
+      tiktokFeedObjectUrl = null;
+    }
+    if (ttFeedVideo) {
+      ttFeedVideo.pause();
+      ttFeedVideo.removeAttribute("src");
+      ttFeedVideo.load();
+    }
+  }
+
+  function updateTikTokFeedMetrics() {
+    refreshInputDataFromStorage();
+    const engagement = inputData && inputData.engagement ? inputData.engagement : {};
+    const feedText = getTikTokFeedText();
+    const viewsEl = document.getElementById("ttViews");
+    const likesEl = document.getElementById("ttLikes");
+    const commentsEl = document.getElementById("ttComments");
+    const savesEl = document.getElementById("ttSaves");
+    const locationEl = document.getElementById("ttLocation");
+    const privacyButtonEl = document.getElementById("ttPrivacyButton");
+    const bottomInfoEl = document.getElementById("ttBottomInfo");
+    const captionEl = document.getElementById("ttCaption");
+    const copyEl = document.getElementById("ttVideoCopy");
+    const viewsRowEl = document.getElementById("ttViewsRow");
+
+    const setText = (id, value = "") => {
+      const el = document.getElementById(id);
+      if (!el) return "";
+      const text = String(value || "").trim();
+      el.textContent = text;
+      return text;
+    };
+
+    const formatFeedComments = value => {
+      const text = String(value || "").trim();
+      if (!text) return "";
+      const numericText = text.replace(/,/g, "");
+      return /^0+(?:\.0+)?$/.test(numericText) ? "Add 1st" : text;
+    };
+
+    const views = String(engagement.views || "").trim();
+    const feedViews = views.replace(/,/g, "");
+    const viewsSuffix = String(feedText.viewsSuffix || "").trim();
+    if (viewsEl) viewsEl.textContent = feedViews ? `${feedViews}${viewsSuffix ? ` ${viewsSuffix}` : ""}` : "";
+    if (likesEl) likesEl.textContent = String(engagement.likes || "").trim();
+    if (commentsEl) commentsEl.textContent = formatFeedComments(engagement.comments);
+    if (savesEl) savesEl.textContent = String(engagement.saves || "").trim();
+
+    const locationText = setText("ttLocationText", feedText.location);
+    if (locationEl) locationEl.classList.toggle("is-empty", !locationText);
+    const privacyText = setText("ttPrivacyText", feedText.privacyText);
+    if (privacyButtonEl) privacyButtonEl.classList.toggle("is-empty", !privacyText);
+
+    const hasCopy = ["ttHookText", "ttBrandText"].some(id => setText(id) !== "");
+    const hasCaption = [
+      locationText,
+      setText("ttUsername", feedText.username),
+      setText("ttPostAge", feedText.postAge),
+      setText("ttCaptionText", feedText.description),
+      setText("ttQueryText")
+    ].some(value => String(value || "").trim() !== "");
+
+    if (copyEl) copyEl.classList.toggle("is-empty", !hasCopy);
+    if (captionEl) captionEl.classList.toggle("is-empty", !hasCaption);
+    if (viewsRowEl) viewsRowEl.classList.toggle("is-empty", !views);
+    if (bottomInfoEl) bottomInfoEl.classList.toggle("is-empty", !views && !privacyText);
+  }
+
+  document.querySelectorAll("[data-feed-field]").forEach(el => {
+    el.setAttribute("contenteditable", "true");
+    el.setAttribute("spellcheck", "false");
+    const stopFeedEditEvent = event => event.stopPropagation();
+    el.addEventListener("pointerdown", event => event.stopPropagation());
+    el.addEventListener("mousedown", stopFeedEditEvent);
+    el.addEventListener("click", stopFeedEditEvent);
+    el.addEventListener("blur", () => {
+      const field = el.dataset.feedField;
+      if (!field) return;
+      saveTikTokFeedTextPatch({ [field]: el.textContent.trim() });
+      updateTikTokFeedMetrics();
+    });
+    el.addEventListener("keydown", event => {
+      if (event.key === "Enter" && el.id !== "ttCaptionText") {
+        event.preventDefault();
+        el.blur();
+      }
+    });
+  });
+
+  function applyTikTokFeedVideo(blob, autoplay = true) {
+    if (!ttFeedVideo || !ttVideoStage || !(blob instanceof Blob)) {
+      showTikTokNoVideo();
+      return;
+    }
+
+    if (tiktokFeedObjectUrl) URL.revokeObjectURL(tiktokFeedObjectUrl);
+    tiktokFeedObjectUrl = URL.createObjectURL(blob);
+    ttFeedVideo.src = tiktokFeedObjectUrl;
+    ttFeedVideo.muted = true;
+    ttVideoStage.classList.add("has-video");
+    ttFeedVideo.load();
+
+    if (autoplay) {
+      ttFeedVideo.play().catch(err => {
+        console.warn("TikTok preview autoplay blocked", err);
+      });
+    }
+  }
+
+  function showTikTokFeed(record = null) {
+    updateTikTokFeedMetrics();
+    setDeviceMode("tiktok");
+
+    if (record && record.blob instanceof Blob) {
+      applyTikTokFeedVideo(record.blob, true);
+    } else {
+      showTikTokNoVideo();
+    }
+  }
+
+  function openTikTokFromLauncher() {
+    if (storedRetVideoRecord && storedRetVideoRecord.blob instanceof Blob) {
+      showTikTokFeed(storedRetVideoRecord);
+      return;
+    }
+
+    showTikTokFeed(null);
+    readStoredRetVideo()
+      .then(record => {
+        if (!record || !(record.blob instanceof Blob)) return;
+        storedRetVideoRecord = record;
+        applyTikTokFeedVideo(record.blob, true);
+      })
+      .catch(err => {
+        console.warn("Could not open TikTok video", err);
+      });
+  }
+
+  if (homeTikTokBtn) {
+    homeTikTokBtn.addEventListener("click", openTikTokFromLauncher);
+  }
+
+  if (homeStudioBtn) {
+    homeStudioBtn.addEventListener("click", () => setDeviceMode("studio"));
+  }
+
+  if (showAnalyticsBtn) {
+    showAnalyticsBtn.addEventListener("click", () => {
+      setDeviceMode(currentDeviceMode === "studio" ? "home" : "studio");
+    });
+  }
+
+  if (ttFeedBackBtn) {
+    ttFeedBackBtn.addEventListener("click", () => setDeviceMode("home"));
+  }
+
+  if (hdrBackBtn) {
+    hdrBackBtn.addEventListener("click", () => setDeviceMode("home"));
+  }
+
+  if (ttInputVideoBtn) {
+    ttInputVideoBtn.addEventListener("click", () => {
+      pendingTikTokOpenAfterInput = true;
+      retInput.click();
+    });
+  }
+
+  if (ttVideoStage) {
+    ttVideoStage.addEventListener("click", (e) => {
+      if (!ttVideoStage.classList.contains("has-video") || e.target.closest("button")) return;
+      if (ttFeedVideo.paused) {
+        ttFeedVideo.play().catch(err => console.warn("TikTok preview play blocked", err));
+      } else {
+        ttFeedVideo.pause();
+      }
+    });
+  }
+
+  setDeviceMode("home");
 
   retPlayer.addEventListener('click', (e) => {
     // Prevent triggering upload if clicking play button or scrubber
@@ -1030,8 +1324,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const file = e.target.files[0];
     if (file) {
       handleSelectedRetVideo(file);
+      if (pendingTikTokOpenAfterInput) {
+        showTikTokFeed({ blob: file });
+      }
       retInput.value = "";
     }
+    pendingTikTokOpenAfterInput = false;
   });
 
   if (videoInputBtn) {

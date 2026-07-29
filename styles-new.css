@@ -52,6 +52,14 @@ body {
   box-shadow: 0 15px 35px rgba(33, 115, 186, 0.6);
 }
 
+.analytic-data-btn {
+  top: 92px;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  background: linear-gradient(135deg, #161823, #3f3f46);
+}
+
 .tools-panel {
   position: fixed;
   top: 30px;
@@ -252,6 +260,766 @@ body {
 .status-bar svg {
   transform: scale(1.2);
   margin: 0 1px;
+}
+
+.device-home,
+.tiktok-feed-screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+}
+
+.device-home.is-active,
+.tiktok-feed-screen.is-active {
+  display: flex;
+}
+
+.device-home {
+  z-index: 520;
+  flex-direction: column;
+  color: #fff;
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 30%),
+    linear-gradient(160deg, #151928 0%, #27364b 43%, #11151d 100%);
+  padding: 18px 22px 16px;
+}
+
+.status-mirror {
+  height: 46px;
+  flex-shrink: 0;
+}
+
+.status-mirror .status-bar {
+  height: 46px;
+  width: 100%;
+  padding: 12px 20px 0 20px !important;
+  background: transparent !important;
+  box-sizing: border-box;
+}
+
+.status-mirror-home,
+.status-mirror-feed {
+  color: #fff;
+}
+
+.status-mirror-home .status-bar,
+.status-mirror-home .sb-time,
+.status-mirror-home text,
+.status-mirror-feed .status-bar,
+.status-mirror-feed .sb-time,
+.status-mirror-feed text {
+  color: #fff !important;
+}
+
+.status-mirror-home svg [stroke="#333"],
+.status-mirror-home svg [stroke="#777"],
+.status-mirror-feed svg [stroke="#333"],
+.status-mirror-feed svg [stroke="#777"] {
+  stroke: currentColor !important;
+}
+
+.status-mirror-home svg [fill="#333"],
+.status-mirror-home svg [fill="#777"],
+.status-mirror-feed svg [fill="#333"],
+.status-mirror-feed svg [fill="#777"] {
+  fill: currentColor !important;
+}
+
+.status-mirror-home svg [fill="#e0e0e0"],
+.status-mirror-feed svg [fill="#e0e0e0"] {
+  fill: rgba(255,255,255,0.35) !important;
+}
+
+.launcher-content {
+  flex: 1;
+  padding-top: 58px;
+}
+
+.launcher-date {
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.78;
+}
+
+.launcher-clock {
+  margin-top: 4px;
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px 18px;
+  margin-top: 52px;
+}
+
+.launcher-app {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: 0;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+}
+
+.app-icon,
+.dock-app {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 22px rgba(0,0,0,0.25);
+  position: relative;
+  overflow: hidden;
+}
+
+.app-icon svg {
+  width: 43px;
+  height: 43px;
+}
+
+.app-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.app-icon-tiktok {
+  background: #050505;
+}
+
+.app-icon-tiktok svg {
+  overflow: visible;
+}
+
+.app-icon-tiktok path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tk-cyan {
+  stroke: #25f4ee;
+  stroke-width: 8;
+}
+
+.tk-red {
+  stroke: #fe2c55;
+  stroke-width: 8;
+}
+
+.tk-white {
+  stroke: #ffffff;
+  stroke-width: 6;
+}
+
+.app-icon-studio {
+  background: #101318;
+}
+
+.app-icon-gallery {
+  background:
+    radial-gradient(circle at 70% 30%, #ffe082 0 14%, transparent 15%),
+    linear-gradient(145deg, #38bdf8, #0f766e 55%, #166534);
+}
+
+.app-icon-message {
+  background: linear-gradient(145deg, #38d975, #10a65a);
+}
+
+.app-icon-message::before {
+  content: "";
+  width: 32px;
+  height: 24px;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.app-icon-message::after {
+  content: "";
+  position: absolute;
+  bottom: 16px;
+  right: 15px;
+  border-top: 8px solid #fff;
+  border-left: 8px solid transparent;
+}
+
+.app-icon-browser {
+  background:
+    radial-gradient(circle at center, #fff 0 18%, #1d9bf0 19% 36%, transparent 37%),
+    conic-gradient(#e94435 0 33%, #fbbc04 0 66%, #34a853 0);
+}
+
+.app-icon-camera {
+  background: linear-gradient(145deg, #9aa3ad, #444b55);
+}
+
+.app-icon-camera::before {
+  content: "";
+  width: 34px;
+  height: 26px;
+  border-radius: 8px;
+  background: #151922;
+}
+
+.app-icon-camera::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid #d7dde5;
+}
+
+.app-icon-phone {
+  background: linear-gradient(145deg, #41e071, #0aa34f);
+}
+
+.app-icon-phone::before {
+  content: "";
+  width: 26px;
+  height: 34px;
+  border: 5px solid #fff;
+  border-top-color: transparent;
+  border-left-color: transparent;
+  border-radius: 20px;
+  transform: rotate(28deg);
+}
+
+.launcher-dock {
+  height: 86px;
+  border-radius: 26px;
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(18px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  justify-items: center;
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+
+.dock-app {
+  width: 54px;
+  height: 54px;
+}
+
+.android-nav {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 54px;
+  flex-shrink: 0;
+}
+
+.android-nav span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  opacity: 0.8;
+}
+
+.android-nav span:nth-child(1) {
+  border-radius: 6px;
+  background: rgba(255,255,255,0.9);
+}
+
+.android-nav span:nth-child(2) {
+  border: 3px solid rgba(255,255,255,0.9);
+  border-radius: 50%;
+}
+
+.android-nav span:nth-child(3) {
+  width: 0;
+  height: 0;
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-right: 22px solid rgba(255,255,255,0.9);
+}
+
+.tiktok-feed-screen {
+  z-index: 540;
+  flex-direction: column;
+  color: #fff;
+  background: #000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.tt-topbar {
+  height: 72px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px 14px 12px 16px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 8;
+}
+
+.tt-back {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tt-back svg,
+.tt-search svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tt-back svg {
+  stroke-width: 2.2;
+}
+
+.tt-search {
+  height: 44px;
+  flex: 1;
+  border: 1.35px solid rgba(255,255,255,0.86);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 13px;
+  font-family: var(--f);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0;
+  min-width: 0;
+  color: #f5f5f5;
+  box-shadow: none;
+}
+
+.tt-search svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  color: rgba(255,255,255,0.94);
+}
+
+.tt-search span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tt-search strong {
+  border-left: 0.75px solid rgba(255,255,255,0.22);
+  padding-left: 13px;
+  font-weight: 800;
+  line-height: 26px;
+  flex-shrink: 0;
+}
+
+.tt-video-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.tt-feed-video {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -45px;
+  bottom: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center top;
+  display: none;
+  background: #000;
+}
+
+.tt-video-stage.has-video .tt-feed-video {
+  display: block;
+}
+
+.tt-empty-video {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #050505;
+  z-index: 2;
+}
+
+.tt-video-stage.has-video .tt-empty-video {
+  display: none;
+}
+
+.tt-empty-video button {
+  height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tt-video-copy {
+  position: absolute;
+  left: 24px;
+  right: 96px;
+  top: 118px;
+  z-index: 3;
+  pointer-events: none;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+}
+
+.tt-video-copy.is-empty,
+.tt-caption.is-empty,
+.tt-video-views.is-empty,
+.tt-bottom-info.is-empty,
+.tt-location.is-empty,
+.tt-privacy-btn.is-empty {
+  display: none;
+}
+
+.tt-search strong:empty,
+.tt-hook:empty,
+.tt-brand:empty,
+.tt-caption p:empty,
+.tt-query:empty {
+  display: none;
+}
+
+.tt-hook {
+  font-size: 29px;
+  font-weight: 750;
+  line-height: 1.1;
+}
+
+.tt-brand {
+  margin-top: 46vh;
+  font-size: 30px;
+  font-weight: 950;
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.tt-right-actions {
+  position: absolute;
+  right: 18px;
+  bottom: 126px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.tt-right-actions button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 0;
+  width: 54px;
+  min-width: 54px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 16px;
+  cursor: pointer;
+  text-shadow: none;
+}
+
+.tt-right-actions button strong {
+  display: block;
+  width: 100%;
+  min-height: 16px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 16px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.48);
+}
+
+.tt-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 40%, #f4efe8 0 18%, transparent 19%),
+    linear-gradient(145deg, #a5d8ff, #b197fc 55%, #ffb3c6);
+  border: 2px solid rgba(255,255,255,0.92);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+}
+
+.tt-more {
+  width: 42px;
+  height: 42px;
+  display: block;
+  position: relative;
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.42));
+}
+
+.tt-action-icon {
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  image-rendering: auto;
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.42));
+}
+
+.tt-action-like-icon {
+  width: 48px;
+  height: 43px;
+}
+
+.tt-action-comment-icon {
+  width: 50px;
+  height: 48px;
+}
+
+.tt-action-save-icon {
+  width: 39px;
+  height: 45px;
+}
+
+.tt-more::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 17px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 14px 0 0 #fff, 28px 0 0 #fff;
+}
+
+.tt-caption {
+  position: absolute;
+  left: 22px;
+  right: 86px;
+  bottom: 112px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 16px;
+  line-height: 1.28;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+
+.tt-user-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tt-caption strong {
+  font-size: 18px;
+}
+
+.tt-caption span {
+  color: rgba(255,255,255,0.72);
+}
+
+.tt-caption p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.tt-location {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 5px;
+  background: rgba(0,0,0,0.64);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tt-location span {
+  color: #fff;
+}
+
+.tt-location-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  object-fit: contain;
+  image-rendering: auto;
+  flex-shrink: 0;
+}
+
+#ttPostAge:not(:empty)::before {
+  content: "\00B7";
+  margin-right: 6px;
+  color: rgba(255,255,255,0.62);
+}
+
+.tt-query {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.tt-bottom-info {
+  position: absolute;
+  left: 22px;
+  right: 14px;
+  bottom: 30px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tt-video-views {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.tt-video-views strong {
+  font-weight: 400;
+}
+
+.tt-views-play {
+  width: 27px;
+  height: 27px;
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.42));
+}
+
+.tt-privacy-btn {
+  min-height: 48px;
+  border-radius: 999px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(37,37,39,0.96);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-shadow: none;
+}
+
+[data-feed-field][contenteditable="true"] {
+  outline: none;
+}
+
+[data-feed-field][contenteditable="true"]:focus {
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.35);
+}
+
+.device-home .launcher-app,
+.tiktok-feed-screen .tt-search,
+.tiktok-feed-screen .tt-search strong,
+.tiktok-feed-screen .tt-empty-video button,
+.tiktok-feed-screen .tt-hook,
+.tiktok-feed-screen .tt-brand,
+.tiktok-feed-screen .tt-right-actions button,
+.tiktok-feed-screen .tt-right-actions button strong,
+.tiktok-feed-screen .tt-caption,
+.tiktok-feed-screen .tt-caption strong,
+.tiktok-feed-screen .tt-location,
+.tiktok-feed-screen .tt-query,
+.tiktok-feed-screen .tt-video-views,
+.tiktok-feed-screen .tt-privacy-btn,
+.tiktok-feed-screen [data-feed-field] {
+  font-weight: 400;
+}
+
+.phone-wrap.device-launcher-open .ext-tabs,
+.phone-wrap.device-launcher-open .ice-scroll-track {
+  display: none;
+}
+
+.phone.phone-tab .launcher-grid {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 34px 24px;
+}
+
+.phone.phone-tab .app-icon,
+.phone.phone-tab .dock-app {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+}
+
+.phone.phone-tab .launcher-app {
+  font-size: 14px;
+}
+
+.phone.phone-tab .tt-search {
+  font-size: 34px;
+  height: 76px;
+  border-radius: 24px;
+  padding: 0 22px;
+}
+
+.phone.phone-tab .tt-search svg {
+  width: 40px;
+  height: 40px;
+}
+
+.phone.phone-tab .tt-back {
+  width: 58px;
+  height: 58px;
+}
+
+.phone.phone-tab .tt-hook {
+  font-size: 42px;
+}
+
+.phone.phone-tab .tt-brand {
+  font-size: 44px;
 }
 
 .sb-left { display: flex; align-items: center; gap: 7px; }

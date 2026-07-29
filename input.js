@@ -182,6 +182,14 @@ document.addEventListener("DOMContentLoaded", () => {
       shares: "0",
       saves: "4"
     },
+    feedText: {
+      location: "Los Angeles",
+      username: "elf07",
+      postAge: "1d ago",
+      description: "Deskripsi",
+      viewsSuffix: "views",
+      privacyText: "Privacy settings"
+    },
     numDays: 4,
     dates: ["Jul 14", "Jul 15", "Jul 16", "Jul 17"],
     metrics: {
@@ -194,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
     retention: RETENTION_PRESETS[0].data.slice(),
     retentionPreset: 0,
     trafficSources: {
-      forYou: "94.2", profile: "3.1", following: "1.2", search: "1.0", other: "0.5", sound: "0.0"
+      forYou: "94.2", profile: "3.1", following: "1.2", search: "1.0", other: "0.5", sound: "0.0", directMessages: "0.0"
     },
     viewers: {
       total: "666", diff: "+7",
@@ -240,6 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const inputData = readSavedMockupData();
   let currentData = inputData || DEFAULT_DATA;
+  currentData.feedText = { ...DEFAULT_DATA.feedText, ...(currentData.feedText || {}) };
   currentData.numDays = clampNumDays(currentData.numDays || (currentData.dates && currentData.dates.length) || DEFAULT_DATA.numDays);
   currentData.dates = normalizeListLength(currentData.dates, currentData.numDays, "");
 
@@ -256,6 +265,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("eng-comments").value = currentData.engagement.comments;
   document.getElementById("eng-shares").value = currentData.engagement.shares;
   document.getElementById("eng-saves").value = currentData.engagement.saves;
+  document.getElementById("feed-location").value = currentData.feedText.location;
+  document.getElementById("feed-username").value = currentData.feedText.username;
+  document.getElementById("feed-age").value = currentData.feedText.postAge;
+  document.getElementById("feed-description").value = currentData.feedText.description;
+  document.getElementById("feed-views-suffix").value = currentData.feedText.viewsSuffix;
+  document.getElementById("feed-privacy").value = currentData.feedText.privacyText;
 
   if (currentData.trafficSources) {
     document.getElementById("ts-foryou").value = currentData.trafficSources.forYou;
@@ -264,6 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("ts-profile").value = currentData.trafficSources.profile;
     document.getElementById("ts-other").value = currentData.trafficSources.other;
     document.getElementById("ts-search").value = currentData.trafficSources.search;
+    document.getElementById("ts-direct").value = currentData.trafficSources.directMessages || "0.0";
     if (currentData.searchQueries) {
       for (let i = 0; i < 4; i++) {
         if (currentData.searchQueries[i]) {
@@ -316,14 +332,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function randomizeTrafficSources() {
-    const forYou = randomBetween(75, 90);
-    const remainder = round1(100 - forYou);
-    const [profile, following, search, other, sound] = allocatePercent(remainder, [
-      randomBetween(1.2, 3.2),
-      randomBetween(0.4, 1.5),
-      randomBetween(0.2, 1.8),
-      randomBetween(0.4, 1.4),
-      randomBetween(0.1, 0.9)
+    const forYou = randomBetween(88, 97);
+    let remainder = round1(100 - forYou);
+    const randomLimitedSource = (max) => {
+      if (Math.random() < 0.6 || remainder < 0.1) return 0;
+      const value = randomBetween(0.1, Math.min(max, remainder));
+      remainder = round1(remainder - value);
+      return value;
+    };
+
+    const profile = randomLimitedSource(0.5);
+    const search = randomLimitedSource(0.5);
+    const sound = randomLimitedSource(5.0);
+    const directMessages = 0;
+    const [following, other] = allocatePercent(remainder, [
+      randomBetween(0.8, 2.2),
+      randomBetween(0.4, 1.8)
     ]);
 
     setInputValue("ts-foryou", forYou.toFixed(1));
@@ -332,6 +356,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setInputValue("ts-search", search.toFixed(1));
     setInputValue("ts-other", other.toFixed(1));
     setInputValue("ts-sound", sound.toFixed(1));
+    setInputValue("ts-direct", directMessages.toFixed(1));
   }
 
   function randomizeLocations() {
@@ -527,6 +552,14 @@ document.addEventListener("DOMContentLoaded", () => {
         shares: document.getElementById("eng-shares").value,
         saves: document.getElementById("eng-saves").value
       },
+      feedText: {
+        location: document.getElementById("feed-location").value,
+        username: document.getElementById("feed-username").value,
+        postAge: document.getElementById("feed-age").value,
+        description: document.getElementById("feed-description").value,
+        viewsSuffix: document.getElementById("feed-views-suffix").value,
+        privacyText: document.getElementById("feed-privacy").value
+      },
       numDays: selectedNumDays,
       dates: dateValues,
       metrics: {},
@@ -553,7 +586,8 @@ document.addEventListener("DOMContentLoaded", () => {
       sound: document.getElementById("ts-sound").value,
       profile: document.getElementById("ts-profile").value,
       other: document.getElementById("ts-other").value,
-      search: document.getElementById("ts-search").value
+      search: document.getElementById("ts-search").value,
+      directMessages: document.getElementById("ts-direct").value
     };
 
     newData.searchQueriesLowTraffic = document.getElementById("sq-low-traffic").checked;

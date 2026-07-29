@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@300..900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles-new.css?v=38">
+  <link rel="stylesheet" href="styles-new.css?v=72">
   <link rel="stylesheet" href="fonts.css">
     <style>
     /* ══ APP HEADER ══ */
@@ -56,6 +56,7 @@
 <body>
 
   <a href="input.html" target="_blank" class="input-data-btn">Input Data</a>
+  <button id="showAnalyticsBtn" class="input-data-btn analytic-data-btn" type="button">Analytic</button>
   <div class="tools-panel">
     <button id="videoInputBtn" class="rotate-btn" style="background: linear-gradient(135deg, #ec4899, #be185d);">Input Video</button>
     <button id="rotateBtn" class="rotate-btn">Miringkan</button>
@@ -273,6 +274,81 @@
     </div>
 
     <!-- ══ APP HEADER ══ -->
+    <div class="device-home is-active" id="deviceHome" aria-label="Device home screen">
+      <div class="status-mirror status-mirror-home" id="homeStatusMirror"></div>
+      <div class="launcher-content">
+        <div class="launcher-date"></div>
+        <div class="launcher-clock">18:12</div>
+        <div class="launcher-grid">
+          <button class="launcher-app" id="homeTikTokBtn" type="button" aria-label="Open TikTok">
+            <span class="app-icon app-icon-tiktok">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path class="tk-cyan" d="M36 10v28.5a9.5 9.5 0 1 1-9.5-9.5" />
+                <path class="tk-red" d="M40 10c1.8 8.2 6.7 13.2 14 14v8c-5.5-.4-10.3-2.4-14-5.9v14.6A17.7 17.7 0 1 1 22.3 23" />
+                <path class="tk-white" d="M34 10v30.5a8.5 8.5 0 1 1-8.5-8.5" />
+              </svg>
+            </span>
+            <span>TikTok</span>
+          </button>
+          <button class="launcher-app" id="homeStudioBtn" type="button" aria-label="Open TikTok Studio Analytics">
+            <span class="app-icon app-icon-studio">
+              <img src="Image reference/TikTok studio Icon.jpg" alt="">
+            </span>
+            <span>Studio</span>
+          </button>
+        </div>
+      </div>
+      <div class="android-nav">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="tiktok-feed-screen" id="tiktokFeedScreen" aria-hidden="true">
+      <div class="status-mirror status-mirror-feed" id="feedStatusMirror"></div>
+      <div class="tt-topbar">
+        <button class="tt-back" id="ttFeedBackBtn" type="button" aria-label="Back to home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M19 8L11 16L19 24M12 16H29"></path></svg>
+        </button>
+        <div class="tt-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
+          <span id="ttSearchText"></span>
+          <strong id="ttSearchAction">Search</strong>
+        </div>
+      </div>
+      <div class="tt-video-stage" id="ttVideoStage">
+        <video id="ttFeedVideo" class="tt-feed-video" loop playsinline muted></video>
+        <div class="tt-empty-video" id="ttEmptyVideo">
+          <button type="button" id="ttInputVideoBtn">Input Video</button>
+        </div>
+        <div class="tt-video-copy is-empty" id="ttVideoCopy">
+          <div class="tt-hook" id="ttHookText"></div>
+          <div class="tt-brand" id="ttBrandText"></div>
+        </div>
+        <div class="tt-right-actions">
+          <div class="tt-avatar"></div>
+          <button type="button"><img class="tt-action-icon tt-action-like-icon" src="Image reference/TikTok feed Likes icon.png" alt=""><strong id="ttLikes"></strong></button>
+          <button type="button"><img class="tt-action-icon tt-action-comment-icon" src="Image reference/TikTok feed Comment icon.png" alt=""><strong id="ttComments"></strong></button>
+          <button type="button"><img class="tt-action-icon tt-action-save-icon" src="Image reference/TikTok feed Save icon.png" alt=""><strong id="ttSaves"></strong></button>
+          <button type="button"><span class="tt-more" aria-hidden="true"></span></button>
+        </div>
+        <div class="tt-caption is-empty" id="ttCaption">
+          <div class="tt-location" id="ttLocation"><img class="tt-location-icon" src="Image reference/icon-removebg-preview.png" alt=""><span id="ttLocationText" data-feed-field="location"></span></div>
+          <div class="tt-user-row"><strong id="ttUsername" data-feed-field="username"></strong><span id="ttPostAge" data-feed-field="postAge"></span></div>
+          <p id="ttCaptionText" data-feed-field="description"></p>
+          <div class="tt-query" id="ttQueryText"></div>
+        </div>
+        <div class="tt-bottom-info" id="ttBottomInfo">
+          <div class="tt-video-views is-empty" id="ttViewsRow">
+            <svg class="tt-views-play" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+              <path d="M12.2 8.8C12.2 6.5 14.7 5.1 16.7 6.4L34.1 17.5C37.3 19.5 37.3 24.5 34.1 26.5L16.7 37.6C14.7 38.9 12.2 37.5 12.2 35.2V8.8Z"/>
+            </svg>
+            <strong id="ttViews"></strong>
+          </div>
+          <div class="tt-privacy-btn is-empty" id="ttPrivacyButton"><span id="ttPrivacyText" data-feed-field="privacyText"></span></div>
+        </div>
+      </div>
+    </div>
+
     <div class="app-header">
       <button class="hdr-back">
         <img src="Image reference/back icon.jpeg" style="width: 24px; height: 24px; object-fit: contain; display: block; image-rendering: -webkit-optimize-contrast; image-rendering: crisp-edges; transform: translateZ(0);">
@@ -681,7 +757,7 @@
 
 </div><!-- /phone-wrap -->
 
-<script src="script.js?v=39"></script>
+<script src="script.js?v=48"></script>
 
   <!-- Load viewers script -->
   <script src="viewers.js?v=37"></script>
