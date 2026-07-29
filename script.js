@@ -450,7 +450,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isNaN(wtNum) && TOTAL_SEC > 0) {
       const pct = (wtNum / TOTAL_SEC) * 100;
       const formattedPct = pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1);
-      retAvgWatch.innerHTML = `On average, viewers watched ${formattedPct}% of your<br>video.`;
+      retAvgWatch.innerHTML = `On average, viewers watched ${formattedPct}% of your video.`;
     }
   }
 
@@ -463,8 +463,21 @@ document.addEventListener("DOMContentLoaded", () => {
     return Math.round(val); 
   }
 
-  let CX = [10, 57, 104, 151, 198, 245, 292];
-  const FILL_BOT = 165; 
+  const CHART_WIDTH = 320;
+  const AXIS_LEFT = 10;
+  const AXIS_RIGHT = 280;
+  const PLOT_LEFT = AXIS_LEFT + 2.5;
+  const PLOT_RIGHT = AXIS_RIGHT - 2.5;
+  const PLOT_TOP = 15;
+  const AXIS_BOTTOM = 165;
+  const PLOT_BOTTOM = 162.5;
+  const PLOT_HEIGHT = PLOT_BOTTOM - PLOT_TOP;
+  let CX = Array.from({ length: 7 }, (_, i) => PLOT_LEFT + ((PLOT_RIGHT - PLOT_LEFT) / 6) * i);
+  const FILL_BOT = AXIS_BOTTOM;
+
+  function clampPlotY(y) {
+    return Math.min(PLOT_BOTTOM, Math.max(PLOT_TOP, y));
+  }
   
   let datasets = {
     views: { ylabels: ["5.3K", "3.5K", "1.8K"], ys: [165, 180, 172, 163, 165, 165, 15] },
@@ -477,9 +490,9 @@ document.addEventListener("DOMContentLoaded", () => {
   if(inputData && inputData.metrics) {
     const dataLen = inputData.metrics.views ? inputData.metrics.views.chart.length : 7;
     if (dataLen > 0) {
-      const span = 282; // 292 - 10
+      const span = PLOT_RIGHT - PLOT_LEFT;
       const stepX = dataLen > 1 ? span / (dataLen - 1) : 0;
-      CX = Array.from({ length: dataLen }, (_, i) => 10 + (stepX * i));
+      CX = Array.from({ length: dataLen }, (_, i) => PLOT_LEFT + (stepX * i));
     }
 
     Object.keys(inputData.metrics).forEach(key => {
@@ -505,7 +518,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const ys = arr.map(val => {
         const pct = val / range;
-        return 165 - (pct * 150);
+        return clampPlotY(PLOT_BOTTOM - (pct * PLOT_HEIGHT));
       });
 
       let dsKey = key.toLowerCase();
@@ -616,7 +629,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const dsKey = key.toLowerCase();
     const ds = datasets[dsKey] || datasets.views;
     const { ylabels, ys } = ds;
-    const pts = CX.map((x, i) => ({ x, y: ys[i] }));
+    const pts = CX.map((x, i) => ({ x, y: clampPlotY(typeof ys[i] === "number" ? ys[i] : PLOT_BOTTOM) }));
 
     const ptStr = pts.map(p => `${p.x},${p.y}`).join(" ");
     cgLine.setAttribute("points", ptStr);
@@ -735,9 +748,22 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-  let RET_DATA = [100, 72, 44, 38, 33, 28, 26, 25, 23, 22, 21, 20];
-  if(inputData && inputData.retention) {
-    RET_DATA = inputData.retention;
+  const RETENTION_PRESETS = [
+    [100, 42, 16, 8, 5.5, 4.3, 3.7, 3.3, 3.1, 3],
+    [100, 36, 12, 6.5, 4.5, 3.7, 3.2, 2.9, 2.7, 2.6],
+    [100, 48, 19, 9.5, 6.2, 4.8, 4, 3.5, 3.2, 3],
+    [100, 32, 10, 5.5, 3.8, 3.2, 2.8, 2.5, 2.3, 2.2],
+    [100, 55, 22, 11, 7.2, 5.5, 4.5, 3.9, 3.5, 3.2],
+    [100, 40, 14, 7, 4.8, 3.9, 3.4, 3, 2.8, 2.6],
+    [100, 28, 8.5, 4.8, 3.4, 2.9, 2.5, 2.2, 2, 1.9],
+    [100, 44, 17, 8.5, 5.4, 4.2, 3.5, 3, 2.7, 2.5],
+    [100, 34, 11, 6, 4, 3.3, 2.9, 2.5, 2.3, 2.1],
+    [100, 46, 13, 6.8, 4.6, 3.8, 3.2, 2.8, 2.5, 2.3]
+  ];
+
+  let RET_DATA = RETENTION_PRESETS[0].slice();
+  if (inputData && Number.isInteger(inputData.retentionPreset) && RETENTION_PRESETS[inputData.retentionPreset]) {
+    RET_DATA = RETENTION_PRESETS[inputData.retentionPreset].slice();
   }
 
   let TOTAL_SEC   = 22;
@@ -758,6 +784,236 @@ document.addEventListener("DOMContentLoaded", () => {
   const retPlaceholder = document.getElementById('retPlaceholder');
   const retOverlays = document.getElementById('retOverlays');
   const retTimeTotal = document.getElementById('retTimeTotal');
+  const videoInputBtn = document.getElementById('videoInputBtn');
+  const RET_VIDEO_DB_NAME = "tiktokMockupMedia";
+  const RET_VIDEO_STORE_NAME = "media";
+  const RET_VIDEO_KEY = "retentionVideo";
+  let retVideoObjectUrl = null;
+
+  function openMediaDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("IndexedDB is unavailable"));
+        return;
+      }
+
+      const request = indexedDB.open(RET_VIDEO_DB_NAME, 1);
+
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(RET_VIDEO_STORE_NAME)) {
+          db.createObjectStore(RET_VIDEO_STORE_NAME);
+        }
+      };
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open media database"));
+    });
+  }
+
+  function readStoredRetVideo() {
+    return openMediaDb().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(RET_VIDEO_STORE_NAME, "readonly");
+      const request = tx.objectStore(RET_VIDEO_STORE_NAME).get(RET_VIDEO_KEY);
+
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error("Could not read saved video"));
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error || new Error("Could not read saved video"));
+      };
+    }));
+  }
+
+  function saveStoredRetVideo(blob, thumbnailDataUrl = null) {
+    return openMediaDb().then(db => new Promise((resolve, reject) => {
+      const record = {
+        blob,
+        thumbnailDataUrl,
+        name: blob.name || "retention-video",
+        type: blob.type || "video/mp4",
+        updatedAt: Date.now()
+      };
+      const tx = db.transaction(RET_VIDEO_STORE_NAME, "readwrite");
+      const request = tx.objectStore(RET_VIDEO_STORE_NAME).put(record, RET_VIDEO_KEY);
+
+      request.onsuccess = () => resolve(record);
+      request.onerror = () => reject(request.error || new Error("Could not save video"));
+      tx.oncomplete = () => db.close();
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error || new Error("Could not save video"));
+      };
+    }));
+  }
+
+  function captureFirstVideoFrame(videoUrl) {
+    return new Promise((resolve, reject) => {
+      const probeVideo = document.createElement("video");
+      let done = false;
+      let timeoutId = null;
+
+      const cleanup = () => {
+        clearTimeout(timeoutId);
+        probeVideo.removeEventListener("loadeddata", drawFrame);
+        probeVideo.removeEventListener("seeked", drawFrame);
+        probeVideo.removeEventListener("error", handleError);
+        probeVideo.removeAttribute("src");
+        probeVideo.load();
+      };
+
+      const finish = (value, isError = false) => {
+        if (done) return;
+        done = true;
+        cleanup();
+        isError ? reject(value) : resolve(value);
+      };
+
+      function drawFrame() {
+        if (!probeVideo.videoWidth || !probeVideo.videoHeight) return;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = probeVideo.videoWidth;
+        canvas.height = probeVideo.videoHeight;
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) {
+          finish(new Error("Canvas context unavailable"), true);
+          return;
+        }
+
+        ctx.drawImage(probeVideo, 0, 0, canvas.width, canvas.height);
+        finish(canvas.toDataURL("image/jpeg", 0.92));
+      }
+
+      function handleError() {
+        finish(new Error("Video frame could not be decoded"), true);
+      }
+
+      probeVideo.addEventListener("loadeddata", drawFrame);
+      probeVideo.addEventListener("seeked", drawFrame);
+      probeVideo.addEventListener("error", handleError);
+      probeVideo.addEventListener("loadedmetadata", () => {
+        if (probeVideo.readyState >= 2) {
+          drawFrame();
+        } else {
+          try {
+            probeVideo.currentTime = 0;
+          } catch (err) {
+            // Some mobile decoders reject explicit seeking to the first frame.
+          }
+        }
+      }, { once: true });
+
+      timeoutId = setTimeout(() => {
+        finish(new Error("Timed out while reading first video frame"), true);
+      }, 5000);
+
+      probeVideo.muted = true;
+      probeVideo.playsInline = true;
+      probeVideo.preload = "auto";
+      probeVideo.src = videoUrl;
+      probeVideo.load();
+    });
+  }
+
+  function applyVideoFrameThumbnail(dataUrl) {
+    const mainThumb = document.getElementById("vidThumb");
+    const mainThumbImg = document.getElementById("thumbImg");
+
+    if (mainThumb && mainThumbImg) {
+      mainThumbImg.src = dataUrl;
+      mainThumb.classList.add("has-image");
+    }
+
+    if (retVid) {
+      retVid.poster = dataUrl;
+    }
+  }
+
+  function applyRetVideoBlob(blob, options = {}) {
+    const { thumbnailDataUrl = null, autoplay = false, persist = false } = options;
+
+    if (retVideoObjectUrl) {
+      URL.revokeObjectURL(retVideoObjectUrl);
+    }
+
+    const url = URL.createObjectURL(blob);
+    retVideoObjectUrl = url;
+
+    if (thumbnailDataUrl) {
+      applyVideoFrameThumbnail(thumbnailDataUrl);
+    }
+
+    if (persist) {
+      saveStoredRetVideo(blob, thumbnailDataUrl).catch(err => {
+        console.warn("Could not save video for reload", err);
+      });
+    }
+
+    captureFirstVideoFrame(url)
+      .then((dataUrl) => {
+        if (retVideoObjectUrl !== url) return;
+        applyVideoFrameThumbnail(dataUrl);
+
+        if (persist) {
+          saveStoredRetVideo(blob, dataUrl).catch(err => {
+            console.warn("Could not save video thumbnail for reload", err);
+          });
+        }
+      })
+      .catch((err) => {
+        if (!thumbnailDataUrl) {
+          console.warn("Could not generate thumbnail from video", err);
+        }
+      });
+
+    retVid.onloadedmetadata = () => {
+      if (Number.isFinite(retVid.duration) && retVid.duration > 0) {
+        TOTAL_SEC = retVid.duration;
+      }
+
+      const m = Math.floor(TOTAL_SEC / 60);
+      const s = Math.floor(TOTAL_SEC % 60);
+      retTimeTotal.textContent = `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+      updateAvgWatchText();
+      updateScrubberUI(0, true);
+
+      if (autoplay) {
+        startPlay();
+      } else {
+        stopPlay();
+      }
+    };
+
+    retVid.src = url;
+    retVid.style.display = 'block';
+    retPlaceholder.style.display = 'none';
+    retOverlays.style.display = 'flex';
+    retPlayer.classList.add('has-image');
+    retVid.load();
+  }
+
+  function handleSelectedRetVideo(file) {
+    if (!file) return;
+    applyRetVideoBlob(file, { autoplay: true, persist: true });
+  }
+
+  function loadStoredRetVideo() {
+    readStoredRetVideo()
+      .then(record => {
+        if (!record || !(record.blob instanceof Blob)) return;
+        applyRetVideoBlob(record.blob, {
+          thumbnailDataUrl: record.thumbnailDataUrl || null,
+          autoplay: false,
+          persist: !record.thumbnailDataUrl
+        });
+      })
+      .catch(err => {
+        console.warn("Could not load saved video", err);
+      });
+  }
 
   retPlayer.addEventListener('click', (e) => {
     // Prevent triggering upload if clicking play button or scrubber
@@ -773,24 +1029,17 @@ document.addEventListener("DOMContentLoaded", () => {
   retInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      retVid.src = url;
-      retVid.style.display = 'block';
-      retPlaceholder.style.display = 'none';
-      retOverlays.style.display = 'flex';
-      retPlayer.classList.add('has-image');
-      
-      retVid.onloadedmetadata = () => {
-        TOTAL_SEC = retVid.duration;
-        const m = Math.floor(TOTAL_SEC / 60);
-        const s = Math.floor(TOTAL_SEC % 60);
-        retTimeTotal.textContent = `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-        updateAvgWatchText();
-        updateScrubberUI(0, true);
-        startPlay(); // Auto-play right after uploading!
-      };
+      handleSelectedRetVideo(file);
+      retInput.value = "";
     }
   });
+
+  if (videoInputBtn) {
+    videoInputBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      retInput.click();
+    });
+  }
 
   const scrubWrap   = document.getElementById("scrubWrap");
   const scrubTrack  = document.getElementById("scrubTrack");
@@ -804,33 +1053,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function drawRetentionCurve() {
     const numPoints = RET_DATA.length;
-    const stepX = CURVE_RANGE / (numPoints - 1);
-    
-    let prevX = CURVE_X0;
-    let prevY = 70 - ((RET_DATA[0] / 100) * 55);
-    let d = `M ${prevX},${prevY} `;
+    if (numPoints < 2) return;
 
-    for(let i=1; i<numPoints; i++) {
-      const x = CURVE_X0 + i * stepX;
-      const pct = RET_DATA[i] / 100;
-      // 0% axis is at y=70, 100% axis is at y=15. Total range = 55.
-      const y = 70 - (pct * 55);
-      
-      // Control points for "rigid but a little bit smooth" bezier curve
-      const cpX1 = prevX + (x - prevX) * 0.10;
-      const cpY1 = prevY; 
-      const cpX2 = x - (x - prevX) * 0.10;
-      const cpY2 = y;
-      
-      d += `C ${cpX1},${cpY1} ${cpX2},${cpY2} ${x},${y} `;
-      
-      prevX = x;
-      prevY = y;
+    const stepX = CURVE_RANGE / (numPoints - 1);
+    const clampY = y => Math.max(15, Math.min(70, y));
+    const points = RET_DATA.map((val, i) => ({
+      x: CURVE_X0 + (i * stepX),
+      y: clampY(70 - ((Math.max(0, Math.min(100, val)) / 100) * 55))
+    }));
+
+    let d = `M ${points[0].x},${points[0].y} `;
+    const cornerRoundness = 0.16;
+
+    for (let i = 1; i < points.length - 1; i++) {
+      const prev = points[i - 1];
+      const point = points[i];
+      const next = points[i + 1];
+      const inX = point.x - ((point.x - prev.x) * cornerRoundness);
+      const inY = point.y - ((point.y - prev.y) * cornerRoundness);
+      const outX = point.x + ((next.x - point.x) * cornerRoundness);
+      const outY = point.y + ((next.y - point.y) * cornerRoundness);
+
+      d += `L ${inX},${inY} Q ${point.x},${point.y} ${outX},${outY} `;
     }
+
+    const last = points[points.length - 1];
+    d += `L ${last.x},${last.y} `;
     
     if(retCurve) {
       retCurve.setAttribute("d", d);
       retCurve.setAttribute("stroke-linejoin", "round");
+      retCurve.setAttribute("stroke-linecap", "round");
     }
     if(retFillSVG) {
       const dFill = d + `L ${CURVE_X1},70 L ${CURVE_X0},70 Z`;
@@ -843,13 +1096,17 @@ document.addEventListener("DOMContentLoaded", () => {
   let isDrag    = false;
 
   function retentionAtTime(sec) {
-    const pctSec = sec / TOTAL_SEC; 
+    if (!RET_DATA.length) return 0;
+    if (RET_DATA.length === 1 || TOTAL_SEC <= 0) return RET_DATA[0];
+
+    const pctSec = Math.max(0, Math.min(1, sec / TOTAL_SEC));
     const idxExact = pctSec * (RET_DATA.length - 1);
     const i = Math.floor(idxExact);
     if(i >= RET_DATA.length - 1) return RET_DATA[RET_DATA.length - 1];
     
-    const remainder = idxExact - i;
-    return RET_DATA[i] + remainder * (RET_DATA[i+1] - RET_DATA[i]);
+    const t = idxExact - i;
+    const value = RET_DATA[i] + ((RET_DATA[i + 1] - RET_DATA[i]) * t);
+    return Math.max(0, Math.min(100, value));
   }
 
   function updateScrubberUI(pct, skipSync = false) {
@@ -913,8 +1170,8 @@ document.addEventListener("DOMContentLoaded", () => {
   scrubWrap.addEventListener("pointercancel", e => { isDrag = false; });
 
   const playBtn   = document.getElementById("playBtn");
-  const icoPlay   = playBtn.querySelector(".ico-play");
-  const icoPause  = playBtn.querySelector(".ico-pause");
+  const icoPlay   = playBtn ? playBtn.querySelector(".ico-play") : null;
+  const icoPause  = playBtn ? playBtn.querySelector(".ico-pause") : null;
 
   retVid.addEventListener('timeupdate', () => {
     if (!isPlaying) return;
@@ -930,9 +1187,9 @@ document.addEventListener("DOMContentLoaded", () => {
     isPlaying = true;
     retVid.muted = false; retVid.volume = 1; retVid.play().catch(e => { console.error('Play blocked', e); });
     if (scrubPct >= 1) scrubPct = 0;
-    icoPlay.style.display  = "none";
-    icoPause.style.display = "none";
-    playBtn.style.opacity  = "0";
+    if (icoPlay) icoPlay.style.display  = "none";
+    if (icoPause) icoPause.style.display = "none";
+    if (playBtn) playBtn.style.opacity  = "0";
     
     if (retOverlays) retOverlays.style.opacity = "0";
   }
@@ -940,17 +1197,19 @@ document.addEventListener("DOMContentLoaded", () => {
   function stopPlay() {
     isPlaying = false;
     retVid.pause();
-    icoPlay.style.display  = "";
-    icoPause.style.display = "none";
-    playBtn.style.opacity  = "1";
+    if (icoPlay) icoPlay.style.display  = "";
+    if (icoPause) icoPause.style.display = "none";
+    if (playBtn) playBtn.style.opacity  = "1";
     
     if (retOverlays) retOverlays.style.opacity = "1";
   }
 
-  playBtn.addEventListener("click", e => {
-    e.stopPropagation();
-    isPlaying ? stopPlay() : startPlay();
-  });
+  if (playBtn) {
+    playBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      isPlaying ? stopPlay() : startPlay();
+    });
+  }
 
   const vidThumb    = document.getElementById("vidThumb");
   const thumbInput  = document.getElementById("thumbInput");
@@ -995,6 +1254,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }, { threshold: 0.5 });
   
   if (retPlayer) retObserver.observe(retPlayer);
+  loadStoredRetVideo();
 
 });
 

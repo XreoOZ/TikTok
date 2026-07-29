@@ -51,11 +51,87 @@ h4 {
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+.section-subhead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.section-subhead p,
+.section-subhead h3 {
+  margin: 0;
+}
+.btn-mini {
+  background: #ffffff;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.btn-mini:hover {
+  background: #f0f7ff;
+  box-shadow: 0 3px 10px rgba(33, 115, 186, 0.12);
+}
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .grid-6 { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
 .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+
+.retention-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+}
+.retention-option {
+  border: 1px solid #dfe3e8;
+  background: #fff;
+  border-radius: 10px;
+  padding: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.retention-option:hover {
+  border-color: var(--primary);
+}
+.retention-option.active {
+  border-color: var(--primary);
+  background: #f0f7ff;
+  box-shadow: 0 0 0 3px rgba(33, 115, 186, 0.12);
+}
+.retention-option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.retention-option-top strong {
+  color: var(--primary);
+  font-size: 12px;
+}
+.retention-option svg {
+  width: 100%;
+  height: 42px;
+  margin-top: 8px;
+  display: block;
+}
+.retention-option polyline {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .input-group {
   display: flex;

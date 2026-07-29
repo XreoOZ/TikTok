@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TikTok Studio - Video Analytics</title>
-    <link rel="stylesheet" href="styles-new.css?v=8">
+    <link rel="stylesheet" href="styles-new.css?v=38">
     <style>
     /* ══ APP HEADER ══ */
     .app-header {
@@ -55,8 +55,9 @@
     
     <button id="resizeBtn" class="rotate-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="document.getElementById('frameMenu').classList.toggle('show'); document.getElementById('sbMenu').classList.remove('show'); event.stopPropagation();">Ganti Ukuran ▾</button>
     <div id="frameMenu" class="frame-menu" style="right: 165px; top: 0; width: 220px; position: absolute;">
-      <button class="frame-menu-btn active" data-size="large" onclick="document.querySelector('.phone').classList.remove('phone-small'); document.getElementById('frameMenu').classList.remove('show'); document.querySelectorAll('.frame-menu-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');">iPhone Pro Max (430px)</button>
-      <button class="frame-menu-btn" data-size="small" onclick="document.querySelector('.phone').classList.add('phone-small'); document.getElementById('frameMenu').classList.remove('show'); document.querySelectorAll('.frame-menu-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');">iPhone Pro (393px)</button>
+      <button class="frame-menu-btn active" data-size="large" onclick="document.querySelector('.phone').className='phone'; document.getElementById('frameMenu').classList.remove('show'); document.querySelectorAll('.frame-menu-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');">iPhone Pro Max (430px)</button>
+      <button class="frame-menu-btn" data-size="small" onclick="document.querySelector('.phone').className='phone phone-small'; document.getElementById('frameMenu').classList.remove('show'); document.querySelectorAll('.frame-menu-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');">iPhone Pro (393px)</button>
+      <button class="frame-menu-btn" data-size="tab" onclick="document.querySelector('.phone').className='phone phone-tab'; document.getElementById('frameMenu').classList.remove('show'); document.querySelectorAll('.frame-menu-btn').forEach(b => b.classList.remove('active')); this.classList.add('active');">iPad Pro (834px)</button>
     </div>
   
     <button id="sbMenuBtn" class="rotate-btn" style="background: linear-gradient(135deg, #10b981, #047857);" onclick="document.getElementById('sbMenu').classList.toggle('show'); document.getElementById('frameMenu').classList.remove('show'); event.stopPropagation();">Ikon Status ▾</button>

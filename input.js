@@ -7,6 +7,166 @@ document.addEventListener("DOMContentLoaded", () => {
     return parseFloat(s);
   }
 
+  const RETENTION_PRESETS = [
+    { label: "Option 1", data: [100, 42, 16, 8, 5.5, 4.3, 3.7, 3.3, 3.1, 3] },
+    { label: "Option 2", data: [100, 36, 12, 6.5, 4.5, 3.7, 3.2, 2.9, 2.7, 2.6] },
+    { label: "Option 3", data: [100, 48, 19, 9.5, 6.2, 4.8, 4, 3.5, 3.2, 3] },
+    { label: "Option 4", data: [100, 32, 10, 5.5, 3.8, 3.2, 2.8, 2.5, 2.3, 2.2] },
+    { label: "Option 5", data: [100, 55, 22, 11, 7.2, 5.5, 4.5, 3.9, 3.5, 3.2] },
+    { label: "Option 6", data: [100, 40, 14, 7, 4.8, 3.9, 3.4, 3, 2.8, 2.6] },
+    { label: "Option 7", data: [100, 28, 8.5, 4.8, 3.4, 2.9, 2.5, 2.2, 2, 1.9] },
+    { label: "Option 8", data: [100, 44, 17, 8.5, 5.4, 4.2, 3.5, 3, 2.7, 2.5] },
+    { label: "Option 9", data: [100, 34, 11, 6, 4, 3.3, 2.9, 2.5, 2.3, 2.1] },
+    { label: "Option 10", data: [100, 46, 13, 6.8, 4.6, 3.8, 3.2, 2.8, 2.5, 2.3] }
+  ];
+
+  function sampleCurve(values, length) {
+    if (!Array.isArray(values) || !values.length) return [];
+    if (values.length === length) return values.slice();
+    if (length <= 1) return [values[0]];
+
+    return Array.from({ length }, (_, i) => {
+      const idx = (i / (length - 1)) * (values.length - 1);
+      const lo = Math.floor(idx);
+      const hi = Math.min(values.length - 1, lo + 1);
+      const mix = idx - lo;
+      return values[lo] + ((values[hi] - values[lo]) * mix);
+    });
+  }
+
+  function findClosestRetentionPreset(values) {
+    const data = sampleCurve(values, 10);
+    if (!data.length) return 0;
+
+    let bestIdx = 0;
+    let bestScore = Infinity;
+
+    RETENTION_PRESETS.forEach((preset, idx) => {
+      const score = preset.data.reduce((sum, val, i) => {
+        const diff = val - data[i];
+        return sum + (diff * diff);
+      }, 0);
+
+      if (score < bestScore) {
+        bestScore = score;
+        bestIdx = idx;
+      }
+    });
+
+    return bestIdx;
+  }
+
+  function retentionPreviewPath(values) {
+    const points = values.map((val, i) => {
+      const x = 4 + ((i / (values.length - 1)) * 112);
+      const y = 38 - ((Math.max(0, Math.min(100, val)) / 100) * 30);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+
+    return points.join(" ");
+  }
+
+  function clampNumDays(value) {
+    let numDays = parseInt(value, 10) || 7;
+    if (numDays < 2) numDays = 2;
+    if (numDays > 14) numDays = 14;
+    return numDays;
+  }
+
+  function normalizeListLength(values, length, fallback = "") {
+    const list = Array.isArray(values) ? values.slice(0, length) : [];
+    while (list.length < length) list.push(fallback);
+    return list;
+  }
+
+  function parseChartValue(raw, fallback) {
+    const value = String(raw || "").trim();
+    if (value === "") return fallback ?? 0;
+    const parsed = parseK(value);
+    return Number.isFinite(parsed) ? parsed : (fallback ?? 0);
+  }
+
+  const TIER_1_2_COUNTRIES = [
+    "United States", "United Kingdom", "Canada", "Australia", "Germany",
+    "France", "Netherlands", "Sweden", "Norway", "Denmark",
+    "Finland", "Switzerland", "Austria", "Ireland", "Belgium",
+    "New Zealand", "Spain", "Italy", "Portugal", "Japan",
+    "South Korea", "Singapore", "Hong Kong", "Taiwan", "United Arab Emirates"
+  ];
+
+  function round1(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  function randomBetween(min, max) {
+    return round1(min + (Math.random() * (max - min)));
+  }
+
+  function randomInt(min, max) {
+    return Math.floor(min + (Math.random() * (max - min + 1)));
+  }
+
+  function readSavedMockupData() {
+    const raw = localStorage.getItem("tiktokMockupData");
+    if (!raw) return null;
+
+    try {
+      return JSON.parse(raw);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function setInputValue(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function allocatePercent(total, weights) {
+    const weightSum = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+    let used = 0;
+
+    return weights.map((weight, idx) => {
+      if (idx === weights.length - 1) {
+        return round1(total - used);
+      }
+
+      const value = round1((total * weight) / weightSum);
+      used = round1(used + value);
+      return value;
+    });
+  }
+
+  function allocateIntegerPercent(total, weights) {
+    const weightSum = weights.reduce((sum, weight) => sum + weight, 0) || 1;
+    const rawValues = weights.map((weight) => (total * weight) / weightSum);
+    const values = rawValues.map(Math.floor);
+    let remainder = total - values.reduce((sum, value) => sum + value, 0);
+    const order = rawValues
+      .map((value, idx) => ({ idx, frac: value - Math.floor(value) }))
+      .sort((a, b) => b.frac - a.frac);
+
+    for (let i = 0; i < remainder; i++) {
+      values[order[i % order.length].idx] += 1;
+    }
+
+    return values;
+  }
+
+  function pickUnique(items, count) {
+    const pool = items.slice();
+    const picked = [];
+
+    while (picked.length < count && pool.length) {
+      const idx = Math.floor(Math.random() * pool.length);
+      picked.push(pool.splice(idx, 1)[0]);
+    }
+
+    return picked;
+  }
+
   // Track manual input changes
   document.addEventListener("input", (e) => {
     if (e.target && e.target.tagName === "INPUT") {
@@ -22,6 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
       shares: "0",
       saves: "4"
     },
+    numDays: 4,
     dates: ["Jul 14", "Jul 15", "Jul 16", "Jul 17"],
     metrics: {
       views: { val: "2.2K", chart: [1200, 200, 800, 45] },
@@ -30,7 +191,8 @@ document.addEventListener("DOMContentLoaded", () => {
       fullVideo: { val: "16.8%", chart: [20, 12, 19, 16.2] },
       followers: { val: "1", chart: [1, 0, 0, 0] }
     },
-    retention: [100, 85, 75, 65, 55, 45, 38, 30, 25, 20, 18, 16.8],
+    retention: RETENTION_PRESETS[0].data.slice(),
+    retentionPreset: 0,
     trafficSources: {
       forYou: "94.2", profile: "3.1", following: "1.2", search: "1.0", other: "0.5", sound: "0.0"
     },
@@ -76,8 +238,10 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("seeded_v7", "true");
   }
 
-  const inputData = JSON.parse(localStorage.getItem("tiktokMockupData"));
+  const inputData = readSavedMockupData();
   let currentData = inputData || DEFAULT_DATA;
+  currentData.numDays = clampNumDays(currentData.numDays || (currentData.dates && currentData.dates.length) || DEFAULT_DATA.numDays);
+  currentData.dates = normalizeListLength(currentData.dates, currentData.numDays, "");
 
   // Initialize UI
   if (inputData && inputData.videoInfo) {
@@ -151,6 +315,104 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function randomizeTrafficSources() {
+    const forYou = randomBetween(75, 90);
+    const remainder = round1(100 - forYou);
+    const [profile, following, search, other, sound] = allocatePercent(remainder, [
+      randomBetween(1.2, 3.2),
+      randomBetween(0.4, 1.5),
+      randomBetween(0.2, 1.8),
+      randomBetween(0.4, 1.4),
+      randomBetween(0.1, 0.9)
+    ]);
+
+    setInputValue("ts-foryou", forYou.toFixed(1));
+    setInputValue("ts-profile", profile.toFixed(1));
+    setInputValue("ts-following", following.toFixed(1));
+    setInputValue("ts-search", search.toFixed(1));
+    setInputValue("ts-other", other.toFixed(1));
+    setInputValue("ts-sound", sound.toFixed(1));
+  }
+
+  function randomizeLocations() {
+    const countries = pickUnique(TIER_1_2_COUNTRIES, 6);
+    const leadPct = randomBetween(60, 90);
+    const restTotal = round1(100 - leadPct);
+    const restPcts = allocatePercent(restTotal, [
+      randomBetween(3.0, 7.0),
+      randomBetween(1.6, 4.2),
+      randomBetween(0.8, 2.6),
+      randomBetween(0.4, 1.8),
+      randomBetween(0.2, 1.2)
+    ]).sort((a, b) => b - a);
+    const pcts = [leadPct, ...restPcts];
+
+    for (let i = 1; i <= 6; i++) {
+      setInputValue(`vl-n${i}`, countries[i - 1] || "");
+      setInputValue(`vl-p${i}`, pcts[i - 1].toFixed(1));
+    }
+  }
+
+  function randomizeViewerTypes() {
+    const newPct = randomInt(60, 95);
+    const nonFollowerPct = randomInt(78, 100);
+
+    setInputValue("v-new", newPct);
+    setInputValue("v-ret", 100 - newPct);
+    setInputValue("v-non", nonFollowerPct);
+    setInputValue("v-fol", 100 - nonFollowerPct);
+  }
+
+  function randomizeGender() {
+    const otherPct = Math.random() < 0.7 ? 0 : randomInt(1, 2);
+    const remainder = 100 - otherPct;
+    const malePct = randomInt(28, 72);
+    const femalePct = remainder - malePct;
+
+    setInputValue("v-gm", malePct);
+    setInputValue("v-gf", femalePct);
+    setInputValue("v-go", otherPct);
+  }
+
+  function randomizeAge() {
+    const agePcts = allocateIntegerPercent(100, [
+      randomBetween(5.0, 9.5),
+      randomBetween(4.0, 8.5),
+      randomBetween(0.8, 2.7),
+      randomBetween(0.3, 1.5),
+      randomBetween(0.1, 0.9)
+    ]);
+
+    for (let i = 1; i <= 5; i++) {
+      setInputValue(`v-a${i}`, agePcts[i - 1]);
+    }
+  }
+
+  const randomTrafficBtn = document.getElementById("btn-random-traffic");
+  if (randomTrafficBtn) {
+    randomTrafficBtn.addEventListener("click", randomizeTrafficSources);
+  }
+
+  const randomLocationsBtn = document.getElementById("btn-random-locations");
+  if (randomLocationsBtn) {
+    randomLocationsBtn.addEventListener("click", randomizeLocations);
+  }
+
+  const randomViewerTypesBtn = document.getElementById("btn-random-viewer-types");
+  if (randomViewerTypesBtn) {
+    randomViewerTypesBtn.addEventListener("click", randomizeViewerTypes);
+  }
+
+  const randomGenderBtn = document.getElementById("btn-random-gender");
+  if (randomGenderBtn) {
+    randomGenderBtn.addEventListener("click", randomizeGender);
+  }
+
+  const randomAgeBtn = document.getElementById("btn-random-age");
+  if (randomAgeBtn) {
+    randomAgeBtn.addEventListener("click", randomizeAge);
+  }
+
   const numDaysInput = document.getElementById("num-days-input");
   
   function renderDynamicGrids(numDays) {
@@ -191,25 +453,65 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   if (numDaysInput) {
-    numDaysInput.value = currentData.dates.length;
+    numDaysInput.value = currentData.numDays;
     numDaysInput.addEventListener("change", (e) => {
-      let val = parseInt(e.target.value) || 7;
-      if (val < 2) val = 2;
+      const val = clampNumDays(e.target.value);
+      numDaysInput.value = val;
+      currentData.numDays = val;
       renderDynamicGrids(val);
     });
     // Initial render
-    renderDynamicGrids(currentData.dates.length);
+    renderDynamicGrids(currentData.numDays);
   }
 
   const retGrid = document.getElementById("retention-grid");
-  currentData.retention.forEach((r, i) => {
-    retGrid.innerHTML += `<div class="input-group"><label>Pt ${i+1} (%)</label><input type="number" step="any" class="inp-ret" value="${r}"></div>`;
-  });
+  let selectedRetPresetIndex = Number.isInteger(currentData.retentionPreset)
+    ? currentData.retentionPreset
+    : findClosestRetentionPreset(currentData.retention);
+
+  if (!RETENTION_PRESETS[selectedRetPresetIndex]) selectedRetPresetIndex = 0;
+
+  function renderRetentionOptions() {
+    retGrid.innerHTML = "";
+
+    RETENTION_PRESETS.forEach((preset, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `retention-option${idx === selectedRetPresetIndex ? " active" : ""}`;
+      btn.dataset.index = idx;
+      btn.innerHTML = `
+        <div class="retention-option-top">
+          <span>${preset.label}</span>
+          <strong>${preset.data[preset.data.length - 1]}%</strong>
+        </div>
+        <svg viewBox="0 0 120 42" aria-hidden="true">
+          <polyline points="${retentionPreviewPath(preset.data)}"></polyline>
+        </svg>
+      `;
+
+      btn.addEventListener("click", () => {
+        selectedRetPresetIndex = idx;
+        renderRetentionOptions();
+      });
+
+      retGrid.appendChild(btn);
+    });
+  }
+
+  renderRetentionOptions();
 
   // Auto-calculation disabled per user request
 
   // Save logic
   document.getElementById("btn-save").addEventListener("click", () => {
+    const previousData = readSavedMockupData() || {};
+    const selectedNumDays = clampNumDays(numDaysInput ? numDaysInput.value : document.querySelectorAll(".inp-date").length);
+    const dateValues = normalizeListLength(
+      Array.from(document.querySelectorAll(".inp-date")).map(el => el.value.trim()),
+      selectedNumDays,
+      ""
+    );
+
     const newData = {
       videoInfo: {
         month: document.getElementById("vid-month").value,
@@ -225,16 +527,23 @@ document.addEventListener("DOMContentLoaded", () => {
         shares: document.getElementById("eng-shares").value,
         saves: document.getElementById("eng-saves").value
       },
-      dates: Array.from(document.querySelectorAll(".inp-date")).map(el => el.value.trim()).filter(v => v !== ""),
+      numDays: selectedNumDays,
+      dates: dateValues,
       metrics: {},
-      retention: Array.from(document.querySelectorAll(".inp-ret")).map(el => parseFloat(el.value) || 0)
+      retention: RETENTION_PRESETS[selectedRetPresetIndex].data.slice(),
+      retentionPreset: selectedRetPresetIndex
     };
 
     document.querySelectorAll(".metric-block").forEach(block => {
       const key = block.dataset.key;
+      const fallbackChart = normalizeListLength(currentData.metrics[key] && currentData.metrics[key].chart, selectedNumDays, 0);
       newData.metrics[key] = {
         val: block.querySelector(".m-val").value,
-        chart: Array.from(block.querySelectorAll(".inp-chart")).map(el => el.value.trim()).filter(v => v !== "").map(v => parseK(v))
+        chart: normalizeListLength(
+          Array.from(block.querySelectorAll(".inp-chart")).map((el, i) => parseChartValue(el.value, fallbackChart[i])),
+          selectedNumDays,
+          0
+        )
       };
     });
 
@@ -290,7 +599,16 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    if (previousData.statusBarIcons) {
+      newData.statusBarIcons = { ...previousData.statusBarIcons };
+    }
+
+    if (Array.isArray(previousData.statusBarIconsOrder)) {
+      newData.statusBarIconsOrder = previousData.statusBarIconsOrder.slice();
+    }
+
     localStorage.setItem("tiktokMockupData", JSON.stringify(newData));
+    currentData = newData;
     
     const btn = document.getElementById("btn-save");
     btn.textContent = "Saved!";

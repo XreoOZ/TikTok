@@ -219,6 +219,11 @@ body {
   height: 852px;
 }
 
+.phone.phone-tab {
+  width: 834px;
+  height: 1194px;
+}
+
 /* Dynamic island notch */
 .notch {
   position: absolute;
@@ -242,6 +247,11 @@ body {
   justify-content: space-between;
   flex-shrink: 0;
   z-index: 100;
+}
+
+.status-bar svg {
+  transform: scale(1.2);
+  margin: 0 1px;
 }
 
 .sb-left { display: flex; align-items: center; gap: 7px; }
@@ -708,7 +718,7 @@ body {
 
 .cg-xaxis {
   display: flex; justify-content: space-between;
-  margin-top: -12px; padding: 0 28px 0 10px;
+  margin-top: -12px; padding: 0 42px 0 10px;
   color: #888; font-size: 10.5px;
 }
 
