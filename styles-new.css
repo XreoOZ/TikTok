@@ -866,8 +866,8 @@ body {
   --tt-action-like-height: 34px;
   --tt-action-comment-width: 39px;
   --tt-action-comment-height: 38px;
-  --tt-action-comment-dot-size: 10000px;
-  --tt-action-comment-dot-gap: 8px;
+  --tt-action-comment-dot-size: 6px;
+  --tt-action-comment-dot-gap: 9px;
   --tt-action-save-width: 31px;
   --tt-action-save-height: 36px;
   --tt-action-more-size: 25px;
@@ -903,6 +903,7 @@ body {
 }
 
 .tt-action-comment-btn::before {
+  display: none;
   content: "";
   position: absolute;
   left: 50%;
