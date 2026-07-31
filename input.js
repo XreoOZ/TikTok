@@ -230,6 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
       // Right side
       alarm: false, bluetooth: false,
       networkType: "wifi", // "wifi", "4g", "5g", "lte", "none"
+      networkIconStyle: "clean",
       signal: true, battery: true
     },
     searchQueries: [
@@ -635,6 +636,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (previousData.statusBarIcons) {
       newData.statusBarIcons = { ...previousData.statusBarIcons };
+    } else {
+      newData.statusBarIcons = { ...DEFAULT_DATA.statusBarIcons };
+    }
+
+    if (newData.statusBarIcons.networkIconStyle === undefined) {
+      newData.statusBarIcons.networkIconStyle = DEFAULT_DATA.statusBarIcons.networkIconStyle;
     }
 
     if (Array.isArray(previousData.statusBarIconsOrder)) {

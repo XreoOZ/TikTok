@@ -1,6 +1,6 @@
 /* ════════════════════════════════════════════════════
    TikTok Studio Analytics — Exact Replica
-   Font: Inter
+   Font: TikTok Sans Medium
    ════════════════════════════════════════════════════ */
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -25,6 +25,7 @@ html, body {
 
 body {
   font-family: var(--f);
+  font-weight: 500;
   background: #0d0f1a;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -70,6 +71,33 @@ body {
   z-index: 1000;
   width: 150px;
 }
+.tools-panel-grip {
+  width: 100%;
+  height: 28px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #fff;
+  cursor: grab;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+  user-select: none;
+  touch-action: none;
+}
+.tools-panel-grip:active,
+.tools-panel.is-dragging .tools-panel-grip {
+  cursor: grabbing;
+}
+.tools-panel.is-dragging {
+  z-index: 1200;
+}
+.tools-panel.open-menu-right .frame-menu {
+  left: 165px !important;
+  right: auto !important;
+}
 .tools-panel .rotate-btn {
   position: relative;
   top: auto !important;
@@ -77,6 +105,55 @@ body {
   width: 100%;
   padding: 12px;
   font-size: 13px;
+}
+.canvas-zoom {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 10px 9px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+}
+.canvas-zoom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.canvas-zoom-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zoom-step-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #111827;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.16);
+}
+.zoom-step-btn:active {
+  transform: translateY(1px);
+}
+.canvas-zoom-range {
+  flex: 1;
+  width: 100%;
+  accent-color: #60a5fa;
+  cursor: pointer;
 }
 .sb-menu-custom {
   position: absolute !important;
@@ -250,6 +327,8 @@ body {
   height: 46px;
   padding: 0 26px 0 26px;
   background: var(--page-bg);
+  --status-fg: #333;
+  color: var(--status-fg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -300,18 +379,41 @@ body {
 
 .status-mirror-home,
 .status-mirror-feed {
-  color: #fff;
+  --status-fg: #fff;
+  color: var(--status-fg);
 }
 
 .status-mirror-home .status-bar,
-.status-mirror-home .sb-time,
-.status-mirror-home text,
-.status-mirror-feed .status-bar,
-.status-mirror-feed .sb-time,
-.status-mirror-feed text {
-  color: #fff !important;
+.status-mirror-feed .status-bar {
+  --status-fg: #fff;
+  color: var(--status-fg) !important;
 }
 
+.status-bar .sb-time,
+.status-bar text {
+  color: var(--status-fg) !important;
+  fill: currentColor !important;
+}
+
+.status-bar svg[stroke="#333"],
+.status-bar svg[stroke="#777"],
+.status-bar svg[fill="#333"],
+.status-bar svg[fill="#777"],
+.status-mirror-home .status-bar svg[stroke="#333"],
+.status-mirror-home .status-bar svg[stroke="#777"],
+.status-mirror-home .status-bar svg[fill="#333"],
+.status-mirror-home .status-bar svg[fill="#777"],
+.status-mirror-feed .status-bar svg[stroke="#333"],
+.status-mirror-feed .status-bar svg[stroke="#777"],
+.status-mirror-feed .status-bar svg[fill="#333"],
+.status-mirror-feed .status-bar svg[fill="#777"] {
+  color: var(--status-fg) !important;
+  fill: currentColor !important;
+  stroke: currentColor !important;
+}
+
+.status-bar svg [stroke="#333"],
+.status-bar svg [stroke="#777"],
 .status-mirror-home svg [stroke="#333"],
 .status-mirror-home svg [stroke="#777"],
 .status-mirror-feed svg [stroke="#333"],
@@ -319,6 +421,8 @@ body {
   stroke: currentColor !important;
 }
 
+.status-bar svg [fill="#333"],
+.status-bar svg [fill="#777"],
 .status-mirror-home svg [fill="#333"],
 .status-mirror-home svg [fill="#777"],
 .status-mirror-feed svg [fill="#333"],
@@ -326,6 +430,7 @@ body {
   fill: currentColor !important;
 }
 
+.status-bar svg [fill="#e0e0e0"],
 .status-mirror-home svg [fill="#e0e0e0"],
 .status-mirror-feed svg [fill="#e0e0e0"] {
   fill: rgba(255,255,255,0.35) !important;
@@ -367,7 +472,7 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font: 500 12px/1.2 var(--f);
   letter-spacing: 0;
   cursor: pointer;
   text-shadow: 0 1px 3px rgba(0,0,0,0.45);
@@ -525,6 +630,7 @@ body {
   justify-content: center;
   gap: 54px;
   flex-shrink: 0;
+  color: rgba(255,255,255,0.9);
 }
 
 .android-nav span {
@@ -536,11 +642,11 @@ body {
 
 .android-nav span:nth-child(1) {
   border-radius: 6px;
-  background: rgba(255,255,255,0.9);
+  background: currentColor;
 }
 
 .android-nav span:nth-child(2) {
-  border: 3px solid rgba(255,255,255,0.9);
+  border: 3px solid currentColor;
   border-radius: 50%;
 }
 
@@ -549,7 +655,7 @@ body {
   height: 0;
   border-top: 13px solid transparent;
   border-bottom: 13px solid transparent;
-  border-right: 22px solid rgba(255,255,255,0.9);
+  border-right: 22px solid currentColor;
 }
 
 .tiktok-feed-screen {
@@ -557,7 +663,7 @@ body {
   flex-direction: column;
   color: #fff;
   background: #000;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--f);
 }
 
 .tt-topbar {
@@ -624,17 +730,26 @@ body {
 
 .tt-search span {
   flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .tt-search strong {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 2px;
   border-left: 0.75px solid rgba(255,255,255,0.22);
-  padding-left: 13px;
+  padding-left: 10px;
   font-weight: 800;
-  line-height: 26px;
+  line-height: 1;
   flex-shrink: 0;
+}
+
+.tt-search [data-feed-field][contenteditable="true"]:focus {
+  box-shadow: none;
 }
 
 .tt-video-stage {
@@ -649,7 +764,7 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  top: -45px;
+  top: -100px;
   bottom: auto;
   width: 100%;
   height: 100%;
@@ -693,7 +808,7 @@ body {
   position: absolute;
   left: 24px;
   right: 96px;
-  top: 118px;
+  top: 86px;
   z-index: 3;
   pointer-events: none;
   text-shadow: 0 2px 8px rgba(0,0,0,0.85);
@@ -733,12 +848,29 @@ body {
 .tt-right-actions {
   position: absolute;
   right: 18px;
-  bottom: 126px;
+  bottom: 150px;
+  transform: translateY(var(--tt-actions-shift-y, 0px));
   z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
+  touch-action: none;
+}
+
+/* Feed size knobs: change these later if you want to tune the mockup */
+.tiktok-feed-screen {
+  --tt-caption-body-size: 14px;
+  --tt-action-count-size: 12.5px;
+  --tt-action-like-width: 38px;
+  --tt-action-like-height: 34px;
+  --tt-action-comment-width: 39px;
+  --tt-action-comment-height: 38px;
+  --tt-action-comment-dot-size: 10000px;
+  --tt-action-comment-dot-gap: 8px;
+  --tt-action-save-width: 31px;
+  --tt-action-save-height: 36px;
+  --tt-action-more-size: 25px;
 }
 
 .tt-right-actions button {
@@ -747,47 +879,76 @@ body {
   background: transparent;
   color: #fff;
   padding: 0;
-  width: 54px;
-  min-width: 54px;
-  min-height: 60px;
+  width: 48px;
+  min-width: 48px;
+  min-height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 13.5px;
+  gap: 3px;
+  font-size: 12.5px;
   font-weight: 800;
-  line-height: 16px;
+  line-height: 14px;
   cursor: pointer;
   text-shadow: none;
+}
+
+.tt-right-actions button:last-child {
+  justify-content: center;
+  gap: 0;
+}
+
+.tt-action-comment-btn {
+  position: relative;
+}
+
+.tt-action-comment-btn::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 17px;
+  width: var(--tt-action-comment-dot-size, 4px);
+  height: var(--tt-action-comment-dot-size, 4px);
+  border-radius: 999px;
+  background: #000;
+  box-shadow:
+    calc(var(--tt-action-comment-dot-gap, 8px) * -1) 0 0 #000,
+    var(--tt-action-comment-dot-gap, 8px) 0 0 #000;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .tt-right-actions button strong {
   display: block;
   width: 100%;
-  min-height: 16px;
+  min-height: 15px;
   text-align: center;
-  font-size: 13.5px;
+  font-size: var(--tt-action-count-size, 11.5px);
   font-weight: 800;
-  line-height: 16px;
+  line-height: 15px;
   text-shadow: 0 1px 2px rgba(0,0,0,0.48);
 }
 
 .tt-avatar {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   background:
     radial-gradient(circle at 50% 40%, #f4efe8 0 18%, transparent 19%),
     linear-gradient(145deg, #a5d8ff, #b197fc 55%, #ffb3c6);
   border: 2px solid rgba(255,255,255,0.92);
   box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  transform: translateY(var(--tt-avatar-shift-y, 0px));
+  transition: transform 0.05s linear;
+  cursor: grab;
 }
 
 .tt-more {
-  width: 42px;
-  height: 42px;
+  width: var(--tt-action-more-size, 25px);
+  height: var(--tt-action-more-size, 25px);
   display: block;
   position: relative;
+  margin-top: -10px;
   filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.42));
 }
 
@@ -800,44 +961,63 @@ body {
 }
 
 .tt-action-like-icon {
-  width: 48px;
-  height: 43px;
+  width: var(--tt-action-like-width, 38px);
+  height: var(--tt-action-like-height, 34px);
 }
 
 .tt-action-comment-icon {
-  width: 50px;
-  height: 48px;
+  width: var(--tt-action-comment-width, 39px);
+  height: var(--tt-action-comment-height, 38px);
 }
 
 .tt-action-save-icon {
-  width: 39px;
-  height: 45px;
+  width: var(--tt-action-save-width, 31px);
+  height: var(--tt-action-save-height, 36px);
 }
 
 .tt-more::before {
   content: "";
   position: absolute;
-  left: 4px;
-  top: 17px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
   background: #fff;
-  box-shadow: 14px 0 0 #fff, 28px 0 0 #fff;
+  box-shadow: -10px 0 0 #fff, 10px 0 0 #fff;
+  transform: translate(-50%, -50%);
 }
 
 .tt-caption {
   position: absolute;
   left: 22px;
-  right: 86px;
+  right: auto;
   bottom: 112px;
   z-index: 4;
   display: flex;
   flex-direction: column;
   gap: 7px;
+  width: var(--tt-caption-width, 700px);
+  min-width: 1000px;
+  max-width: calc(100% - 200px);
+  padding-right: 14px;
   font-size: 16px;
   line-height: 1.28;
   text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.tt-caption,
+.tt-caption [data-feed-field] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tt-caption::-webkit-scrollbar,
+.tt-caption [data-feed-field]::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .tt-user-row {
@@ -857,7 +1037,17 @@ body {
 
 .tt-caption p {
   margin: 0;
+  font-size: var(--tt-caption-body-size, 14px);
+  font-weight: 400;
   white-space: pre-wrap;
+}
+
+.tt-caption p:not(:empty)::after {
+  content: "more";
+  color: rgba(255,255,255,0.58);
+  font-size: inherit;
+  font-weight: inherit;
+  pointer-events: none;
 }
 
 .tt-location {
@@ -865,6 +1055,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: -9px;
   padding: 5px 9px;
   border-radius: 5px;
   background: rgba(0,0,0,0.64);
@@ -877,8 +1068,8 @@ body {
 }
 
 .tt-location-icon {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   display: block;
   object-fit: contain;
   image-rendering: auto;
@@ -896,6 +1087,40 @@ body {
   font-weight: 800;
 }
 
+.tt-caption-resize {
+  position: absolute;
+  top: -4px;
+  right: -10px;
+  width: 24px;
+  height: calc(100% + 8px);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  background: transparent;
+}
+
+.tt-caption-resize::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  width: 2px;
+  height: 24px;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.tt-caption.is-resizing .tt-caption-resize::before,
+.tt-caption-resize:hover::before,
+.tt-caption-resize:active::before {
+  background: rgba(255,255,255,0.22);
+  opacity: 1;
+}
+
 .tt-bottom-info {
   position: absolute;
   left: 22px;
@@ -908,17 +1133,88 @@ body {
   gap: 14px;
 }
 
+.tt-bottom-nav,
+.analytics-bottom-nav {
+  --bottom-nav-bg: transparent;
+  --bottom-nav-border: transparent;
+  --bottom-nav-icon: rgba(255,255,255,0.82);
+  height: 44px;
+  flex-shrink: 0;
+  background: var(--bottom-nav-bg);
+  border-top: 1px solid var(--bottom-nav-border);
+  color: var(--bottom-nav-icon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  position: relative;
+  z-index: 6;
+}
+
+.tt-bottom-nav {
+  --bottom-nav-bg: #000;
+  --bottom-nav-border: rgba(255,255,255,0.08);
+  --bottom-nav-icon: rgba(255,255,255,0.82);
+}
+
+.analytics-bottom-nav {
+  --bottom-nav-bg: var(--page-bg);
+  --bottom-nav-border: rgba(22,24,35,0.08);
+  --bottom-nav-icon: rgba(22,24,35,0.64);
+}
+
+.device-home .android-nav {
+  height: 34px;
+  background: transparent;
+  border-top: 0;
+  justify-content: center;
+  gap: 54px;
+  padding: 0;
+  color: var(--android-nav-icon, rgba(255,255,255,0.9));
+}
+
+.tt-bottom-nav span,
+.analytics-bottom-nav span {
+  display: block;
+  opacity: 0.74;
+}
+
+.tt-bottom-nav span:nth-child(1),
+.analytics-bottom-nav span:nth-child(1) {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.tt-bottom-nav span:nth-child(2),
+.analytics-bottom-nav span:nth-child(2) {
+  width: 18px;
+  height: 18px;
+  border: 2.4px solid currentColor;
+  border-radius: 50%;
+}
+
+.tt-bottom-nav span:nth-child(3),
+.analytics-bottom-nav span:nth-child(3) {
+  width: 0;
+  height: 0;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-right: 16px solid currentColor;
+}
+
 .tt-video-views {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: 17px;
-  font-weight: 400;
+  font-weight: 500;
   text-shadow: none;
 }
 
 .tt-video-views strong {
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .tt-views-play {
@@ -929,7 +1225,7 @@ body {
   overflow: visible;
   fill: none;
   stroke: #fff;
-  stroke-width: 4.2;
+  stroke-width: 3.1;
   stroke-linecap: round;
   stroke-linejoin: round;
   filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.42));
@@ -952,6 +1248,9 @@ body {
 
 [data-feed-field][contenteditable="true"] {
   outline: none;
+  overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 [data-feed-field][contenteditable="true"]:focus {
@@ -973,7 +1272,7 @@ body {
 .tiktok-feed-screen .tt-video-views,
 .tiktok-feed-screen .tt-privacy-btn,
 .tiktok-feed-screen [data-feed-field] {
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .phone-wrap.device-launcher-open .ext-tabs,
@@ -1048,13 +1347,13 @@ body {
   line-height: 1;
 }
 .bri {
-  font-family: 'Arial Black', 'Arial', sans-serif;
+  font-family: var(--f);
   font-size: 7.5px;
   font-weight: 700;
   color: #fff;
 }
 .bri-mo {
-  font-family: 'Arial', sans-serif;
+  font-family: var(--f);
   font-size: 8.5px;
   font-weight: 700;
   font-style: italic;
@@ -1711,7 +2010,7 @@ body {
   border: 1px solid #e5e5e5;
   border-radius: 8px;
   padding: 10px 16px;
-  font-family: 'TikTok Sans', sans-serif;
+  font-family: var(--f);
   font-size: 15px;
   font-weight: 600;
   color: #161823;

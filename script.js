@@ -1,4 +1,58 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const DEFAULT_NETWORK_ICON_STYLE = "clean";
+  const NETWORK_ICON_VARIANTS = {
+    clean: { wifi: "wifi", data: "signal_cellular_alt" },
+    bars: { wifi: "signal_wifi_4_bar", data: "signal_cellular_4_bar" },
+    network: { wifi: "network_wifi", data: "network_cell" },
+    android: { wifi: "android_wifi_4_bar", data: "android_cell_4_bar" },
+    tether: { wifi: "wifi_tethering", data: "4g_mobiledata" }
+  };
+
+  function getStoredNetworkIconStyle() {
+    const rawData = localStorage.getItem("tiktokMockupData");
+    if (!rawData) return DEFAULT_NETWORK_ICON_STYLE;
+    try {
+      const data = JSON.parse(rawData);
+      const saved = data && data.statusBarIcons ? data.statusBarIcons.networkIconStyle : null;
+      return NETWORK_ICON_VARIANTS[saved] ? saved : DEFAULT_NETWORK_ICON_STYLE;
+    } catch (err) {
+      return DEFAULT_NETWORK_ICON_STYLE;
+    }
+  }
+
+  function applyNetworkIconStyle(style) {
+    const variant = NETWORK_ICON_VARIANTS[style] || NETWORK_ICON_VARIANTS[DEFAULT_NETWORK_ICON_STYLE];
+    const wifiEl = document.getElementById("sb-icon-wifi");
+    const dataEl = document.getElementById("sb-icon-data");
+    if (wifiEl) wifiEl.textContent = variant.wifi;
+    if (dataEl) dataEl.textContent = variant.data;
+    const select = document.getElementById("network-icon-style");
+    if (select) select.value = NETWORK_ICON_VARIANTS[style] ? style : DEFAULT_NETWORK_ICON_STYLE;
+
+    document.querySelectorAll('.sb-grid .sb-opt-label').forEach(label => {
+      const chk = label.querySelector('input');
+      const span = label.querySelector('.icon-emoji');
+      if (!chk || !span || chk.name !== 'networkType') return;
+
+      const sourceId = chk.value === "wifi" ? "sb-icon-wifi" : chk.value === "data" ? "sb-icon-data" : "";
+      const source = sourceId ? document.getElementById(sourceId) : null;
+      if (!source) return;
+
+      const clone = source.cloneNode(true);
+      clone.style.display = "block";
+      clone.removeAttribute("id");
+      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      span.style.display = "flex";
+      span.style.alignItems = "center";
+      span.style.justifyContent = "center";
+      span.style.height = "24px";
+      span.innerHTML = "";
+      span.appendChild(clone);
+    });
+  }
+
+  applyNetworkIconStyle(getStoredNetworkIconStyle());
+
   // Populate menu icons with SVGs from the phone frame
   const emojiSpans = document.querySelectorAll('.sb-grid .sb-opt-label .icon-emoji');
   emojiSpans.forEach(span => {
@@ -46,6 +100,47 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const phoneWrap = document.querySelector(".phone-wrap");
   const showAnalyticsBtn = document.getElementById("showAnalyticsBtn");
+  const CANVAS_ZOOM_STORAGE_KEY = "tiktokMockupCanvasZoomV2";
+  const MIN_CANVAS_ZOOM = 0.70;
+  const MAX_CANVAS_ZOOM = 1.20;
+  const CANVAS_ZOOM_STEP = 0.05;
+  const canvasZoomRange = document.getElementById("canvasZoomRange");
+  const canvasZoomLabel = document.getElementById("canvasZoomLabel");
+  const canvasZoomOutBtn = document.getElementById("canvasZoomOut");
+  const canvasZoomInBtn = document.getElementById("canvasZoomIn");
+  let canvasZoom = 0.85;
+  try {
+    const savedZoom = parseFloat(localStorage.getItem(CANVAS_ZOOM_STORAGE_KEY));
+    if (Number.isFinite(savedZoom)) {
+      canvasZoom = Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, savedZoom));
+    }
+  } catch (err) {}
+
+  function syncCanvasZoomUI() {
+    if (canvasZoomRange) canvasZoomRange.value = String(canvasZoom);
+    if (canvasZoomLabel) canvasZoomLabel.textContent = `${Math.round(canvasZoom * 100)}%`;
+  }
+
+  function setCanvasZoom(value, shouldSave = true) {
+    const next = Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, Number(value) || 0.85));
+    canvasZoom = next;
+    syncCanvasZoomUI();
+    if (shouldSave) {
+      localStorage.setItem(CANVAS_ZOOM_STORAGE_KEY, String(canvasZoom));
+    }
+    scalePhone();
+  }
+
+  if (canvasZoomRange) {
+    canvasZoomRange.addEventListener("input", (event) => setCanvasZoom(event.target.value));
+  }
+  if (canvasZoomOutBtn) {
+    canvasZoomOutBtn.addEventListener("click", () => setCanvasZoom(canvasZoom - CANVAS_ZOOM_STEP));
+  }
+  if (canvasZoomInBtn) {
+    canvasZoomInBtn.addEventListener("click", () => setCanvasZoom(canvasZoom + CANVAS_ZOOM_STEP));
+  }
+  syncCanvasZoomUI();
   
   let isRotated = false;
   const rotateBtn = document.getElementById("rotateBtn");
@@ -67,17 +162,100 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isRotated) {
       const phRotated = 932 + 22 + 600; // 300px horizontal margin each side
       const pwRotated = 430 + 22 + 260; // 130px vertical margin each side
-      const scale = Math.min(window.innerWidth / phRotated, window.innerHeight / pwRotated, 2.0);
+      const fitScale = Math.min(window.innerWidth / phRotated, window.innerHeight / pwRotated, 2.0);
+      const scale = Math.min(fitScale * canvasZoom, 2.0);
       phoneWrap.style.transform = `translate(-50%, -50%) rotate(-90deg) scale(${scale})`;
     } else {
       const pwNormal = 430 + 22 + 400; 
       const phNormal = 932 + 22 + 100;
-      const scale = Math.min(window.innerWidth / pwNormal, window.innerHeight / phNormal, 0.9);
+      const fitScale = Math.min(window.innerWidth / pwNormal, window.innerHeight / phNormal, 0.9);
+      const scale = Math.min(fitScale * canvasZoom, 1.2);
       phoneWrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
     }
   }
   scalePhone();
   window.addEventListener("resize", scalePhone);
+
+  function initToolsPanelDrag() {
+    if (window.__tiktokToolsPanelDragInitialized) return;
+    const panel = document.querySelector(".tools-panel");
+    const handle = document.querySelector(".tools-panel-grip");
+    if (!panel || !handle) return;
+
+    window.__tiktokToolsPanelDragInitialized = true;
+    const storageKey = "tiktokMockupToolsPanelPos";
+    let dragState = null;
+
+    function clampPos(x, y) {
+      const margin = 8;
+      const maxX = Math.max(margin, window.innerWidth - panel.offsetWidth - margin);
+      const maxY = Math.max(margin, window.innerHeight - panel.offsetHeight - margin);
+      return {
+        x: Math.min(Math.max(x, margin), maxX),
+        y: Math.min(Math.max(y, margin), maxY)
+      };
+    }
+
+    function setPanelPos(x, y, shouldSave) {
+      const pos = clampPos(x, y);
+      panel.style.left = `${pos.x}px`;
+      panel.style.top = `${pos.y}px`;
+      panel.style.right = "auto";
+      panel.classList.toggle("open-menu-right", pos.x < 430);
+      if (shouldSave) {
+        localStorage.setItem(storageKey, JSON.stringify(pos));
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        setPanelPos(saved.x, saved.y, false);
+      }
+    } catch (err) {}
+
+    handle.addEventListener("pointerdown", (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const rect = panel.getBoundingClientRect();
+      dragState = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        panelX: rect.left,
+        panelY: rect.top
+      };
+      panel.classList.add("is-dragging");
+      panel.style.left = `${rect.left}px`;
+      panel.style.top = `${rect.top}px`;
+      panel.style.right = "auto";
+      try { handle.setPointerCapture(event.pointerId); } catch (err) {}
+      event.preventDefault();
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      setPanelPos(
+        dragState.panelX + event.clientX - dragState.startX,
+        dragState.panelY + event.clientY - dragState.startY,
+        false
+      );
+    });
+
+    window.addEventListener("pointerup", (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const rect = panel.getBoundingClientRect();
+      dragState = null;
+      panel.classList.remove("is-dragging");
+      setPanelPos(rect.left, rect.top, true);
+    });
+
+    window.addEventListener("resize", () => {
+      const rect = panel.getBoundingClientRect();
+      setPanelPos(rect.left, rect.top, true);
+    });
+  }
+
+  initToolsPanelDrag();
 
   let fadeTimeout;
   function resetFade() {
@@ -164,7 +342,8 @@ document.addEventListener("DOMContentLoaded", () => {
     location: "Los Angeles",
     username: "elf07",
     postAge: "1d ago",
-    description: "Deskripsi",
+    searchText: "",
+    description: "KONTOL",
     viewsSuffix: "views",
     privacyText: "Privacy settings"
   };
@@ -188,24 +367,26 @@ document.addEventListener("DOMContentLoaded", () => {
   refreshInputDataFromStorage();
 
   function getTikTokFeedText() {
-    return {
+    const feedText = {
       ...DEFAULT_FEED_TEXT,
       ...(inputData && inputData.feedText ? inputData.feedText : {})
     };
+    if (!String(feedText.description || "").trim()) {
+      feedText.description = DEFAULT_FEED_TEXT.description;
+    }
+    return feedText;
   }
 
   function saveTikTokFeedTextPatch(patch) {
-    const data = refreshInputDataFromStorage();
-    if (!data) {
-      inputData = { feedText: { ...DEFAULT_FEED_TEXT, ...patch } };
-      return;
-    }
+    const data = refreshInputDataFromStorage() || {};
     data.feedText = {
       ...DEFAULT_FEED_TEXT,
       ...(data.feedText || {}),
       ...patch
     };
-    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    try {
+      localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    } catch (err) {}
     inputData = data;
   }
 
@@ -215,6 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ig: false, wa: false, tiktok: false, tele: false, yt: false, gmail: false, phone: false, cart: false, music: false, hotspot: false, screenrec: false,
     alarm: false, bluetooth: false, headphones: false, volte: false,
     networkType: "wifi",
+    networkIconStyle: DEFAULT_NETWORK_ICON_STYLE,
     batteryPct: 100,
     batteryType: "normal",
     signalBars: 4,
@@ -226,6 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (sIcons.batteryPct === undefined) sIcons.batteryPct = 100;
   if (sIcons.batteryType === undefined) sIcons.batteryType = "normal";
   if (sIcons.signalBars === undefined) sIcons.signalBars = 4;
+  if (sIcons.networkIconStyle === undefined) sIcons.networkIconStyle = DEFAULT_NETWORK_ICON_STYLE;
   
   const sIconsOrder = (inputData && inputData.statusBarIconsOrder) ? inputData.statusBarIconsOrder : [];
   
@@ -343,6 +526,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   applyBatteryLevel(sIcons.batteryPct);
+  applyNetworkIconStyle(sIcons.networkIconStyle);
 
   const sourceStatusBar = document.querySelector(".phone > .status-bar");
   const statusMirrorEls = [
@@ -359,6 +543,8 @@ document.addEventListener("DOMContentLoaded", () => {
       mirror.replaceChildren(clone);
     });
   }
+
+  window.syncMirroredStatusBars = syncMirroredStatusBars;
 
   syncMirroredStatusBars();
 
@@ -463,6 +649,20 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data) return;
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.networkType = value;
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirroredStatusBars();
+  };
+
+  window.toggleNetworkIconStyle = function(style) {
+    const normalized = NETWORK_ICON_VARIANTS[style] ? style : DEFAULT_NETWORK_ICON_STYLE;
+    applyNetworkIconStyle(normalized);
+
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.networkIconStyle = normalized;
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
     syncMirroredStatusBars();
   };
@@ -1173,6 +1373,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const feedViews = views.replace(/,/g, "");
     const viewsSuffix = String(feedText.viewsSuffix || "").trim();
     if (viewsEl) viewsEl.textContent = feedViews ? `${feedViews}${viewsSuffix ? ` ${viewsSuffix}` : ""}` : "";
+    setText("ttSearchText", feedText.searchText);
     if (likesEl) likesEl.textContent = String(engagement.likes || "").trim();
     if (commentsEl) commentsEl.textContent = formatFeedComments(engagement.comments);
     if (savesEl) savesEl.textContent = String(engagement.saves || "").trim();
@@ -1197,26 +1398,197 @@ document.addEventListener("DOMContentLoaded", () => {
     if (bottomInfoEl) bottomInfoEl.classList.toggle("is-empty", !views && !privacyText);
   }
 
+  function initTikTokFeedOverlayDrag() {
+    if (window.__tiktokFeedOverlayDragInitialized) return;
+    const screen = document.getElementById("tiktokFeedScreen");
+    const actions = document.querySelector(".tt-right-actions");
+    const likesButton = document.getElementById("ttLikes")?.closest("button");
+    const avatar = document.querySelector(".tt-avatar");
+    if (!screen || !actions || !likesButton || !avatar) return;
+
+    window.__tiktokFeedOverlayDragInitialized = true;
+    const storageKey = "tiktokMockupFeedOverlayLayoutV1";
+    let layout = { actionsShiftY: 0, avatarShiftY: 0 };
+    let dragState = null;
+    let avatarDragState = null;
+
+    function clampLayout(next) {
+      const screenHeight = screen.getBoundingClientRect().height || window.innerHeight || 0;
+      const minActionsShift = -Math.max(420, Math.round(screenHeight * 0.65));
+      const maxActionsShift = Math.max(180, Math.round(screenHeight * 0.25));
+      const minAvatarShift = -120;
+      const maxAvatarShift = 120;
+      return {
+        actionsShiftY: Math.min(Math.max(next.actionsShiftY, minActionsShift), maxActionsShift),
+        avatarShiftY: Math.min(Math.max(next.avatarShiftY, minAvatarShift), maxAvatarShift)
+      };
+    }
+
+    function applyLayout(shouldSave) {
+      layout = clampLayout(layout);
+      actions.style.setProperty("--tt-actions-shift-y", `${layout.actionsShiftY}px`);
+      avatar.style.setProperty("--tt-avatar-shift-y", `${layout.avatarShiftY}px`);
+      if (shouldSave) {
+        localStorage.setItem(storageKey, JSON.stringify(layout));
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && Number.isFinite(saved.actionsShiftY) && Number.isFinite(saved.avatarShiftY)) {
+        layout = { actionsShiftY: saved.actionsShiftY, avatarShiftY: saved.avatarShiftY };
+      } else if (saved && Number.isFinite(saved.actionsBottom) && Number.isFinite(saved.avatarShiftY)) {
+        const currentBottom = 150;
+        layout = { actionsShiftY: currentBottom - saved.actionsBottom, avatarShiftY: saved.avatarShiftY };
+      }
+    } catch (err) {}
+
+    applyLayout(false);
+
+    likesButton.addEventListener("pointerdown", (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      dragState = {
+        pointerId: event.pointerId,
+        startY: event.clientY,
+        startShiftY: layout.actionsShiftY
+      };
+      try { likesButton.setPointerCapture(event.pointerId); } catch (err) {}
+      event.preventDefault();
+    });
+
+    avatar.addEventListener("pointerdown", (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      avatarDragState = {
+        pointerId: event.pointerId,
+        startY: event.clientY,
+        startShiftY: layout.avatarShiftY
+      };
+      try { avatar.setPointerCapture(event.pointerId); } catch (err) {}
+      event.preventDefault();
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      if (dragState && event.pointerId === dragState.pointerId) {
+        layout.actionsShiftY = dragState.startShiftY + (event.clientY - dragState.startY);
+        applyLayout(false);
+      }
+      if (avatarDragState && event.pointerId === avatarDragState.pointerId) {
+        layout.avatarShiftY = avatarDragState.startShiftY + (event.clientY - avatarDragState.startY);
+        applyLayout(false);
+      }
+    });
+
+    const finishDrag = event => {
+      let changed = false;
+      if (dragState && event.pointerId === dragState.pointerId) {
+        dragState = null;
+        changed = true;
+      }
+      if (avatarDragState && event.pointerId === avatarDragState.pointerId) {
+        avatarDragState = null;
+        changed = true;
+      }
+      if (changed) applyLayout(true);
+    };
+
+    window.addEventListener("pointerup", finishDrag);
+    window.addEventListener("pointercancel", finishDrag);
+    window.addEventListener("resize", () => applyLayout(false));
+  }
+
+  initTikTokFeedOverlayDrag();
+
   document.querySelectorAll("[data-feed-field]").forEach(el => {
     el.setAttribute("contenteditable", "true");
     el.setAttribute("spellcheck", "false");
     const stopFeedEditEvent = event => event.stopPropagation();
+    const getEditableValue = () => (el.id === "ttCaptionText" ? el.innerText : el.textContent);
     el.addEventListener("pointerdown", event => event.stopPropagation());
     el.addEventListener("mousedown", stopFeedEditEvent);
     el.addEventListener("click", stopFeedEditEvent);
     el.addEventListener("blur", () => {
       const field = el.dataset.feedField;
       if (!field) return;
-      saveTikTokFeedTextPatch({ [field]: el.textContent.trim() });
+      saveTikTokFeedTextPatch({ [field]: getEditableValue().trim() });
       updateTikTokFeedMetrics();
     });
     el.addEventListener("keydown", event => {
-      if (event.key === "Enter" && el.id !== "ttCaptionText") {
+      if (el.id === "ttCaptionText" && event.key === "Enter") {
+        event.preventDefault();
+        document.execCommand("insertLineBreak");
+        return;
+      }
+      if (event.key === "Enter") {
         event.preventDefault();
         el.blur();
       }
     });
   });
+
+  function initTikTokCaptionResize() {
+    if (window.__tiktokCaptionResizeInitialized) return;
+    const caption = document.getElementById("ttCaption");
+    const handle = document.getElementById("ttCaptionResize");
+    const screen = document.getElementById("tiktokFeedScreen");
+    if (!caption || !handle) return;
+
+    window.__tiktokCaptionResizeInitialized = true;
+    const storageKey = "tiktokMockupFeedCaptionWidthV2";
+    const minWidth = 1000;
+    let dragState = null;
+
+    function getMaxWidth() {
+      const screenRect = screen ? screen.getBoundingClientRect() : null;
+      const screenWidth = screenRect && screenRect.width ? screenRect.width : (window.innerWidth || 0);
+      return Math.max(minWidth, Math.min(1000, screenWidth - 200));
+    }
+
+    function applyWidth(width, shouldSave) {
+      const nextWidth = Math.min(Math.max(width, minWidth), getMaxWidth());
+      caption.style.setProperty("--tt-caption-width", `${nextWidth}px`);
+      if (shouldSave) {
+        localStorage.setItem(storageKey, String(nextWidth));
+      }
+    }
+
+    const savedWidth = parseFloat(localStorage.getItem(storageKey));
+    if (Number.isFinite(savedWidth)) {
+      applyWidth(savedWidth, false);
+    } else {
+      applyWidth(caption.getBoundingClientRect().width, false);
+    }
+
+    handle.addEventListener("pointerdown", (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const rect = caption.getBoundingClientRect();
+      dragState = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startWidth: rect.width
+      };
+      caption.classList.add("is-resizing");
+      try { handle.setPointerCapture(event.pointerId); } catch (err) {}
+      event.preventDefault();
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      applyWidth(dragState.startWidth + (event.clientX - dragState.startX), false);
+    });
+
+    const finishResize = event => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      dragState = null;
+      caption.classList.remove("is-resizing");
+      applyWidth(caption.getBoundingClientRect().width, true);
+    };
+
+    window.addEventListener("pointerup", finishResize);
+    window.addEventListener("pointercancel", finishResize);
+    window.addEventListener("resize", () => applyWidth(caption.getBoundingClientRect().width, false));
+  }
+
+  initTikTokCaptionResize();
 
   function applyTikTokFeedVideo(blob, autoplay = true) {
     if (!ttFeedVideo || !ttVideoStage || !(blob instanceof Blob)) {

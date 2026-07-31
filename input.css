@@ -5,9 +5,11 @@
   --border: #e5e5e5;
   --primary: #2173BA;
   --primary-hover: #1C63A1;
+  --f: 'TikTok Sans', 'Sofia Pro', 'Proxima Nova', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--f);
+  font-weight: 500;
   background-color: var(--bg);
   color: var(--text);
   padding: 40px 20px;

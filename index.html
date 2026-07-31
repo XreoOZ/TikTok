@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@300..900&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles-new.css?v=72">
-  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles-new.css?v=106">
+  <link rel="stylesheet" href="fonts.css?v=4">
     <style>
     /* ══ APP HEADER ══ */
     .app-header {
@@ -58,8 +58,20 @@
   <a href="input.html" target="_blank" class="input-data-btn">Input Data</a>
   <button id="showAnalyticsBtn" class="input-data-btn analytic-data-btn" type="button">Analytic</button>
   <div class="tools-panel">
+    <button type="button" class="tools-panel-grip" aria-label="Pindahin panel kontrol">Move controls</button>
     <button id="videoInputBtn" class="rotate-btn" style="background: linear-gradient(135deg, #ec4899, #be185d);">Input Video</button>
     <button id="rotateBtn" class="rotate-btn">Miringkan</button>
+    <div class="canvas-zoom">
+      <div class="canvas-zoom-head">
+        <span>Zoom</span>
+        <span id="canvasZoomLabel">85%</span>
+      </div>
+      <div class="canvas-zoom-row">
+        <button id="canvasZoomOut" type="button" class="zoom-step-btn" aria-label="Zoom out">-</button>
+        <input id="canvasZoomRange" class="canvas-zoom-range" type="range" min="0.70" max="1.20" step="0.05" value="0.85" aria-label="Canvas zoom">
+        <button id="canvasZoomIn" type="button" class="zoom-step-btn" aria-label="Zoom in">+</button>
+      </div>
+    </div>
     <button id="dotToggleBtn" class="rotate-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">Titik Grafik</button>
     
     <button id="resizeBtn" class="rotate-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="document.getElementById('frameMenu').classList.toggle('show'); document.getElementById('sbMenu').classList.remove('show'); event.stopPropagation();">Ganti Ukuran ▾</button>
@@ -127,8 +139,18 @@
       <div style="font-size: 12px; font-weight:bold; margin-top: 12px; margin-bottom: 8px; color:#555; text-transform:uppercase; border-bottom:1px solid #eee; padding-bottom:4px;">Jaringan Kanan</div>
       <div class="sb-grid">
         <label class="sb-opt-label"><input type="radio" name="networkType" value="wifi" onchange="toggleNetwork(this.value)" checked><span class="icon-emoji">📶</span>WiFi</label>
-        <label class="sb-opt-label"><input type="radio" name="networkType" value="data" onchange="toggleNetwork(this.value)"><span class="icon-emoji">4G</span>Data</label>
+        <label class="sb-opt-label"><input type="radio" name="networkType" value="data" onchange="toggleNetwork(this.value)"><span class="icon-emoji">📶</span>Mobile Data</label>
         <label class="sb-opt-label"><input type="radio" name="networkType" value="none" onchange="toggleNetwork(this.value)"><span class="icon-emoji">❌</span>None</label>
+        <div class="input-group" style="margin-top:8px;">
+          <label>Network icon style</label>
+          <select id="network-icon-style" onchange="toggleNetworkIconStyle(this.value)" style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #d1d5db; background:#fff; font-family:inherit;">
+            <option value="clean">Clean</option>
+            <option value="bars">Bars</option>
+            <option value="network">Network</option>
+            <option value="android">Android</option>
+            <option value="tether">Tether</option>
+          </select>
+        </div>
       </div>
     </div>
   </div>
@@ -143,11 +165,11 @@
     <!-- ✨ STATUS BAR ✨ -->
     <div class="status-bar" style="padding: 12px 20px 0px 20px; display:flex; justify-content:space-between; align-items:center;">
       <div class="sb-left" style="display:flex; align-items:center; gap:6px;">
-        <span id="sb-time-display" class="sb-time" style="font-size:14.5px; font-weight:600; letter-spacing:0.3px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#333; padding:0; border-radius:0; background-color:transparent;">16:57</span>
+        <span id="sb-time-display" class="sb-time" style="font-size:14.5px; font-weight:600; letter-spacing:0.3px; font-family:'TikTok Sans', 'Sofia Pro', 'Proxima Nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#333; padding:0; border-radius:0; background-color:transparent;">16:57</span>
         <!-- VPN -->
         <svg id="sb-icon-vpn" style="display:none;" width="22" height="14" viewBox="0 0 32 18" fill="none" stroke="#333" stroke-width="1.5">
           <rect x="1" y="1" width="30" height="16" rx="4"></rect>
-          <text x="16" y="13" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="700" fill="#333" text-anchor="middle" stroke="none">VPN</text>
+          <text x="16" y="13" font-family="'TikTok Sans', 'Sofia Pro', 'Proxima Nova', Roboto, Arial, sans-serif" font-size="10" font-weight="700" fill="#333" text-anchor="middle" stroke="none">VPN</text>
         </svg>
         <!-- Location -->
         <svg id="sb-icon-location" style="display:none;" width="12" height="12" viewBox="0 0 24 24" fill="#333">
@@ -221,7 +243,7 @@
       <div class="sb-right" style="display:flex; align-items:center; gap:5px;">
         <!-- VoLTE -->
         <svg id="sb-icon-volte" style="display:none;" width="34" height="14" viewBox="0 0 40 18" fill="none">
-          <text x="20" y="14" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#333" text-anchor="middle">VoLTE</text>
+          <text x="20" y="14" font-family="'TikTok Sans', 'Sofia Pro', 'Proxima Nova', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#333" text-anchor="middle">VoLTE</text>
         </svg>
         <!-- Headphones -->
         <svg id="sb-icon-headphones" style="display:none;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -250,14 +272,9 @@
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
           </svg>
           <!-- Wifi -->
-          <svg id="sb-icon-wifi" width="20" height="15" viewBox="0 0 24 24" fill="#333">
-            <path d="M12 4.5C7.4 4.5 3.3 6.3 0 9.1l2.3 2.8C4.8 9.8 8.2 8.3 12 8.3c3.8 0 7.2 1.5 9.7 3.6l2.3-2.8C20.7 6.3 16.6 4.5 12 4.5zm0 5C8.9 9.5 6.1 10.6 4 12.3l2.3 2.8c1.5-1.3 3.5-2.1 5.7-2.1s4.2.8 5.7 2.1l2.3-2.8c-2.1-1.7-4.9-2.8-8-2.8zm0 5c-1.5 0-2.8.5-3.9 1.3l2.3 2.8c.4-.3.9-.5 1.6-.5s1.2.2 1.6.5l2.3-2.8c-1.1-.8-2.4-1.3-3.9-1.3z"/>
-          </svg>
+          <span id="sb-icon-wifi" class="sb-network-icon material-symbols-outlined" style="display:none;">signal_wifi_4_bar</span>
           <!-- Mobile Data -->
-          <svg id="sb-icon-data" style="display:none;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 3v18l-5-5"></path>
-            <path d="M15 21V3l5 5"></path>
-          </svg>
+          <span id="sb-icon-data" class="sb-network-icon material-symbols-outlined" style="display:none;">signal_cellular_4_bar</span>
         <!-- Battery -->
         <svg id="sb-icon-battery" style="display:none;" width="22" height="12" viewBox="0 0 22 12" fill="none">
           <rect x="1" y="1" width="18" height="10" rx="2" stroke="#333" stroke-width="1.5"></rect>
@@ -268,7 +285,7 @@
           <rect x="1" y="1" width="27" height="12" rx="3.5" stroke="#777" stroke-width="1.2"/>
           <rect id="battery-level-text" x="2" y="2" width="25" height="10" rx="2" fill="#e0e0e0"/>
           <path d="M29.5 4.5 A1 1 0 0 1 30.5 5.5 L30.5 8.5 A1 1 0 0 1 29.5 9.5" fill="#777"/>
-          <text id="battery-text-val" x="14.5" y="10.8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#333" text-anchor="middle">100</text>
+          <text id="battery-text-val" x="14.5" y="10.8" font-family="'TikTok Sans', 'Sofia Pro', 'Proxima Nova', Roboto, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#333" text-anchor="middle">100</text>
         </svg>
       </div>
     </div>
@@ -311,7 +328,7 @@
         </button>
         <div class="tt-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
-          <span id="ttSearchText"></span>
+          <span id="ttSearchText" data-feed-field="searchText"></span>
           <strong id="ttSearchAction">Search</strong>
         </div>
       </div>
@@ -327,7 +344,7 @@
         <div class="tt-right-actions">
           <div class="tt-avatar"></div>
           <button type="button"><img class="tt-action-icon tt-action-like-icon" src="Image reference/TikTok feed Likes icon.png" alt=""><strong id="ttLikes"></strong></button>
-          <button type="button"><img class="tt-action-icon tt-action-comment-icon" src="Image reference/TikTok feed Comment icon.png" alt=""><strong id="ttComments"></strong></button>
+          <button type="button" class="tt-action-comment-btn"><img class="tt-action-icon tt-action-comment-icon" src="Image reference/TikTok feed Comment icon.png" alt=""><strong id="ttComments"></strong></button>
           <button type="button"><img class="tt-action-icon tt-action-save-icon" src="Image reference/TikTok feed Save icon.png" alt=""><strong id="ttSaves"></strong></button>
           <button type="button"><span class="tt-more" aria-hidden="true"></span></button>
         </div>
@@ -336,6 +353,7 @@
           <div class="tt-user-row"><strong id="ttUsername" data-feed-field="username"></strong><span id="ttPostAge" data-feed-field="postAge"></span></div>
           <p id="ttCaptionText" data-feed-field="description"></p>
           <div class="tt-query" id="ttQueryText"></div>
+          <div class="tt-caption-resize" id="ttCaptionResize" aria-hidden="true"></div>
         </div>
         <div class="tt-bottom-info" id="ttBottomInfo">
           <div class="tt-video-views is-empty" id="ttViewsRow">
@@ -346,6 +364,9 @@
           </div>
           <div class="tt-privacy-btn is-empty" id="ttPrivacyButton"><span id="ttPrivacyText" data-feed-field="privacyText"></span></div>
         </div>
+      </div>
+      <div class="tt-bottom-nav" aria-hidden="true">
+        <span></span><span></span><span></span>
       </div>
     </div>
 
@@ -631,7 +652,7 @@
               </svg>
             </div>
           </div>
-          <div id="sq-low-traffic-msg" style="display:none; font-size:13px; color:#838383; margin-top:10px; line-height:1.4; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+          <div id="sq-low-traffic-msg" style="display:none; font-size:13px; color:#838383; margin-top:10px; line-height:1.4; font-family:'TikTok Sans', 'Sofia Pro', 'Proxima Nova', Roboto, Arial, sans-serif;">
             Each search query has low traffic at the moment. Information will be available once at least 1 query has enough traffic.
           </div>
           <div class="bar-list" id="search-queries-list">
@@ -746,7 +767,9 @@
 
     </div><!-- /page-scroll -->
 
-
+    <div class="analytics-bottom-nav" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
 
   </div><!-- /phone -->
 
@@ -757,10 +780,10 @@
 
 </div><!-- /phone-wrap -->
 
-<script src="script.js?v=48"></script>
+<script src="script.js?v=58"></script>
 
   <!-- Load viewers script -->
-  <script src="viewers.js?v=37"></script>
+  <script src="viewers.js?v=42"></script>
   
   <script>
     document.addEventListener("DOMContentLoaded", () => {

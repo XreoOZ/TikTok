@@ -1,4 +1,64 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const DEFAULT_NETWORK_ICON_STYLE = "clean";
+  const NETWORK_ICON_VARIANTS = {
+    clean: { wifi: "wifi", data: "signal_cellular_alt" },
+    bars: { wifi: "signal_wifi_4_bar", data: "signal_cellular_4_bar" },
+    network: { wifi: "network_wifi", data: "network_cell" },
+    android: { wifi: "android_wifi_4_bar", data: "android_cell_4_bar" },
+    tether: { wifi: "wifi_tethering", data: "4g_mobiledata" }
+  };
+
+  function getStoredNetworkIconStyle() {
+    const rawData = localStorage.getItem("tiktokMockupData");
+    if (!rawData) return DEFAULT_NETWORK_ICON_STYLE;
+    try {
+      const data = JSON.parse(rawData);
+      const saved = data && data.statusBarIcons ? data.statusBarIcons.networkIconStyle : null;
+      return NETWORK_ICON_VARIANTS[saved] ? saved : DEFAULT_NETWORK_ICON_STYLE;
+    } catch (err) {
+      return DEFAULT_NETWORK_ICON_STYLE;
+    }
+  }
+
+  function applyNetworkIconStyle(style) {
+    const variant = NETWORK_ICON_VARIANTS[style] || NETWORK_ICON_VARIANTS[DEFAULT_NETWORK_ICON_STYLE];
+    const wifiEl = document.getElementById("sb-icon-wifi");
+    const dataEl = document.getElementById("sb-icon-data");
+    if (wifiEl) wifiEl.textContent = variant.wifi;
+    if (dataEl) dataEl.textContent = variant.data;
+    const select = document.getElementById("network-icon-style");
+    if (select) select.value = NETWORK_ICON_VARIANTS[style] ? style : DEFAULT_NETWORK_ICON_STYLE;
+
+    document.querySelectorAll('.sb-grid .sb-opt-label').forEach(label => {
+      const chk = label.querySelector('input');
+      const span = label.querySelector('.icon-emoji');
+      if (!chk || !span || chk.name !== 'networkType') return;
+
+      const sourceId = chk.value === "wifi" ? "sb-icon-wifi" : chk.value === "data" ? "sb-icon-data" : "";
+      const source = sourceId ? document.getElementById(sourceId) : null;
+      if (!source) return;
+
+      const clone = source.cloneNode(true);
+      clone.style.display = "block";
+      clone.removeAttribute("id");
+      clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      span.style.display = "flex";
+      span.style.alignItems = "center";
+      span.style.justifyContent = "center";
+      span.style.height = "24px";
+      span.innerHTML = "";
+      span.appendChild(clone);
+    });
+  }
+
+  function syncMirrorsIfPresent() {
+    if (typeof window.syncMirroredStatusBars === "function") {
+      window.syncMirroredStatusBars();
+    }
+  }
+
+  applyNetworkIconStyle(getStoredNetworkIconStyle());
+
   // Populate menu icons with SVGs from the phone frame
   const emojiSpans = document.querySelectorAll('.sb-grid .sb-opt-label .icon-emoji');
   emojiSpans.forEach(span => {
@@ -45,6 +105,47 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const phoneWrap = document.querySelector(".phone-wrap");
+  const CANVAS_ZOOM_STORAGE_KEY = "tiktokMockupCanvasZoomV2";
+  const MIN_CANVAS_ZOOM = 0.70;
+  const MAX_CANVAS_ZOOM = 1.20;
+  const CANVAS_ZOOM_STEP = 0.05;
+  const canvasZoomRange = document.getElementById("canvasZoomRange");
+  const canvasZoomLabel = document.getElementById("canvasZoomLabel");
+  const canvasZoomOutBtn = document.getElementById("canvasZoomOut");
+  const canvasZoomInBtn = document.getElementById("canvasZoomIn");
+  let canvasZoom = 0.85;
+  try {
+    const savedZoom = parseFloat(localStorage.getItem(CANVAS_ZOOM_STORAGE_KEY));
+    if (Number.isFinite(savedZoom)) {
+      canvasZoom = Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, savedZoom));
+    }
+  } catch (err) {}
+
+  function syncCanvasZoomUI() {
+    if (canvasZoomRange) canvasZoomRange.value = String(canvasZoom);
+    if (canvasZoomLabel) canvasZoomLabel.textContent = `${Math.round(canvasZoom * 100)}%`;
+  }
+
+  function setCanvasZoom(value, shouldSave = true) {
+    const next = Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, Number(value) || 0.85));
+    canvasZoom = next;
+    syncCanvasZoomUI();
+    if (shouldSave) {
+      localStorage.setItem(CANVAS_ZOOM_STORAGE_KEY, String(canvasZoom));
+    }
+    scalePhone();
+  }
+
+  if (canvasZoomRange) {
+    canvasZoomRange.addEventListener("input", (event) => setCanvasZoom(event.target.value));
+  }
+  if (canvasZoomOutBtn) {
+    canvasZoomOutBtn.addEventListener("click", () => setCanvasZoom(canvasZoom - CANVAS_ZOOM_STEP));
+  }
+  if (canvasZoomInBtn) {
+    canvasZoomInBtn.addEventListener("click", () => setCanvasZoom(canvasZoom + CANVAS_ZOOM_STEP));
+  }
+  syncCanvasZoomUI();
   
   let isRotated = false;
   const rotateBtn = document.getElementById("rotateBtn");
@@ -66,17 +167,100 @@ document.addEventListener("DOMContentLoaded", () => {
     if (isRotated) {
       const phRotated = 932 + 22 + 600; // 300px horizontal margin each side
       const pwRotated = 430 + 22 + 260; // 130px vertical margin each side
-      const scale = Math.min(window.innerWidth / phRotated, window.innerHeight / pwRotated, 2.0);
+      const fitScale = Math.min(window.innerWidth / phRotated, window.innerHeight / pwRotated, 2.0);
+      const scale = Math.min(fitScale * canvasZoom, 2.0);
       phoneWrap.style.transform = `translate(-50%, -50%) rotate(-90deg) scale(${scale})`;
     } else {
       const pwNormal = 430 + 22 + 400; 
       const phNormal = 932 + 22 + 100;
-      const scale = Math.min(window.innerWidth / pwNormal, window.innerHeight / phNormal, 0.9);
+      const fitScale = Math.min(window.innerWidth / pwNormal, window.innerHeight / phNormal, 0.9);
+      const scale = Math.min(fitScale * canvasZoom, 1.2);
       phoneWrap.style.transform = `translate(-50%, -50%) scale(${scale})`;
     }
   }
   scalePhone();
   window.addEventListener("resize", scalePhone);
+
+  function initToolsPanelDrag() {
+    if (window.__tiktokToolsPanelDragInitialized) return;
+    const panel = document.querySelector(".tools-panel");
+    const handle = document.querySelector(".tools-panel-grip");
+    if (!panel || !handle) return;
+
+    window.__tiktokToolsPanelDragInitialized = true;
+    const storageKey = "tiktokMockupToolsPanelPos";
+    let dragState = null;
+
+    function clampPos(x, y) {
+      const margin = 8;
+      const maxX = Math.max(margin, window.innerWidth - panel.offsetWidth - margin);
+      const maxY = Math.max(margin, window.innerHeight - panel.offsetHeight - margin);
+      return {
+        x: Math.min(Math.max(x, margin), maxX),
+        y: Math.min(Math.max(y, margin), maxY)
+      };
+    }
+
+    function setPanelPos(x, y, shouldSave) {
+      const pos = clampPos(x, y);
+      panel.style.left = `${pos.x}px`;
+      panel.style.top = `${pos.y}px`;
+      panel.style.right = "auto";
+      panel.classList.toggle("open-menu-right", pos.x < 430);
+      if (shouldSave) {
+        localStorage.setItem(storageKey, JSON.stringify(pos));
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        setPanelPos(saved.x, saved.y, false);
+      }
+    } catch (err) {}
+
+    handle.addEventListener("pointerdown", (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const rect = panel.getBoundingClientRect();
+      dragState = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        panelX: rect.left,
+        panelY: rect.top
+      };
+      panel.classList.add("is-dragging");
+      panel.style.left = `${rect.left}px`;
+      panel.style.top = `${rect.top}px`;
+      panel.style.right = "auto";
+      try { handle.setPointerCapture(event.pointerId); } catch (err) {}
+      event.preventDefault();
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      setPanelPos(
+        dragState.panelX + event.clientX - dragState.startX,
+        dragState.panelY + event.clientY - dragState.startY,
+        false
+      );
+    });
+
+    window.addEventListener("pointerup", (event) => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const rect = panel.getBoundingClientRect();
+      dragState = null;
+      panel.classList.remove("is-dragging");
+      setPanelPos(rect.left, rect.top, true);
+    });
+
+    window.addEventListener("resize", () => {
+      const rect = panel.getBoundingClientRect();
+      setPanelPos(rect.left, rect.top, true);
+    });
+  }
+
+  initToolsPanelDrag();
 
   let fadeTimeout;
   function resetFade() {
@@ -194,6 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ig: false, wa: false, tiktok: false, tele: false, yt: false, gmail: false, phone: false, cart: false, music: false, hotspot: false, screenrec: false,
     alarm: false, bluetooth: false, headphones: false, volte: false,
     networkType: "wifi",
+    networkIconStyle: DEFAULT_NETWORK_ICON_STYLE,
     batteryPct: 100,
     batteryType: "normal",
     signalBars: 4,
@@ -211,6 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (sIcons.batteryPct === undefined) sIcons.batteryPct = 100;
   if (sIcons.batteryType === undefined) sIcons.batteryType = "normal";
   if (sIcons.signalBars === undefined) sIcons.signalBars = 4;
+  if (sIcons.networkIconStyle === undefined) sIcons.networkIconStyle = DEFAULT_NETWORK_ICON_STYLE;
   
   const sIconsOrder = (storedData && storedData.statusBarIconsOrder) ? storedData.statusBarIconsOrder : [];
   
@@ -328,6 +514,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   applyBatteryLevel(sIcons.batteryPct);
+  applyNetworkIconStyle(sIcons.networkIconStyle);
 
   // Global functions for inline HTML onchange
   window.toggleSBIcon = function(id, isChecked) {
@@ -370,6 +557,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirrorsIfPresent();
   };
   
   window.toggleRedClock = function(isChecked) {
@@ -396,6 +584,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirrorsIfPresent();
   };
 
   window.toggleBatteryType = function(value) {
@@ -412,6 +601,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.batteryType = value;
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirrorsIfPresent();
   };
 
   window.toggleNetwork = function(value) {
@@ -428,6 +618,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.networkType = value;
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirrorsIfPresent();
+  };
+
+  window.toggleNetworkIconStyle = function(style) {
+    const normalized = NETWORK_ICON_VARIANTS[style] ? style : DEFAULT_NETWORK_ICON_STYLE;
+    applyNetworkIconStyle(normalized);
+
+    const rawData = localStorage.getItem("tiktokMockupData");
+    let data = null;
+    try { data = JSON.parse(rawData); } catch(e){}
+    if (!data) return;
+    if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
+    data.statusBarIcons.networkIconStyle = normalized;
+    localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirrorsIfPresent();
   };
 
   window.updateBattery = function(val) {
@@ -443,6 +648,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.batteryPct = parseInt(val, 10);
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirrorsIfPresent();
   };
 
   window.updateSignal = function(val) {
@@ -469,6 +675,7 @@ document.addEventListener("DOMContentLoaded", () => {
     data.statusBarIcons.timeFormat = format;
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
     updateStatusBarTime();
+    syncMirrorsIfPresent();
   };
   
   // Drag to scroll for tabs-bar

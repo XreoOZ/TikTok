@@ -1,0 +1,46 @@
+@import url("https://fonts.googleapis.com/css2?family=TikTok+Sans:wght@500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&icon_names=4g_mobiledata,android_cell_4_bar,android_wifi_4_bar,network_cell,network_wifi,signal_cellular_4_bar,signal_cellular_alt,signal_wifi_4_bar,wifi,wifi_tethering&display=block");
+
+:root {
+  --f: 'TikTok Sans', 'Sofia Pro', 'Proxima Nova', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body,
+body *,
+button,
+input,
+textarea,
+select,
+option,
+svg text {
+  font-family: var(--f) !important;
+  font-weight: 500 !important;
+}
+
+.tiktok-feed-screen #ttCaptionText,
+.tiktok-feed-screen .tt-caption p {
+  font-weight: 400 !important;
+}
+
+.material-symbols-outlined,
+.sb-network-icon {
+  font-family: "Material Symbols Outlined" !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  direction: ltr !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-feature-settings: "liga" 1 !important;
+  font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24 !important;
+}
+
+.sb-network-icon {
+  width: 18px;
+  height: 18px;
+}
