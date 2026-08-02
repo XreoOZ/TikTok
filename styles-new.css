@@ -451,6 +451,10 @@ body {
   fill: currentColor !important;
 }
 
+.status-bar .sb-time.is-recording {
+  color: #fff !important;
+}
+
 .status-bar svg[stroke="#333"],
 .status-bar svg[stroke="#777"],
 .status-bar svg[fill="#333"],
@@ -486,7 +490,6 @@ body {
   fill: currentColor !important;
 }
 
-.status-bar svg [fill="#e0e0e0"],
 .status-mirror-home svg [fill="#e0e0e0"],
 .status-mirror-feed svg [fill="#e0e0e0"] {
   fill: rgba(255,255,255,0.35) !important;
@@ -1208,6 +1211,12 @@ body {
   z-index: 6;
 }
 
+body.hide-navbar-icons .android-nav,
+body.hide-navbar-icons .tt-bottom-nav,
+body.hide-navbar-icons .analytics-bottom-nav {
+  display: none !important;
+}
+
 .tt-bottom-nav {
   --bottom-nav-bg: #000;
   --bottom-nav-border: rgba(255,255,255,0.08);
@@ -1492,6 +1501,18 @@ body {
   color: #161823; border-radius: 50%; flex-shrink: 0;
 }
 
+.hdr-back svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  shape-rendering: geometricPrecision;
+}
+
 .hdr-title {
   font-size: 17px;
   font-weight: 600;
@@ -1623,7 +1644,9 @@ body {
 .vid-thumb.has-image .vt-dur { opacity: 1; }
 
 .vid-date {
-  font-size: 12.5px; color: #888;
+  font-size: 12.5px;
+  color: #888;
+  font-weight: 400 !important;
   text-align: center; margin-bottom: 15px;
 }
 
@@ -1754,7 +1777,7 @@ body {
 .card-hd-l { display: flex; align-items: center; gap: 5px; }
 
 .card-ttl {
-  font-size: 16px; font-weight: 700;
+  font-size: 16px; font-weight: 700 !important;
   color: #161823;
 }
 
@@ -1809,15 +1832,16 @@ body {
 
 .mc-lbl {
   font-size: 11.5px; color: #161823;
-  font-weight: 500; margin-bottom: 4px;
+  font-weight: 700 !important; margin-bottom: 4px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .mc-val {
-  font-size: 20px; font-weight: 700;
+  font-size: 19px; font-weight: 700 !important;
   color: #161823;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: normal;
+  font-feature-settings: "pnum" 1, "tnum" 0;
   white-space: nowrap;        /* never wrap — fixes 12h:29m:26s breaking to 2 lines */
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1826,10 +1850,31 @@ body {
 
 /* ── Chart ── */
 .chart-box { margin-top: 18px; }
-.chart-box svg { overflow: visible; }
+.chart-box svg {
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
 
-.cg-grid { stroke: #B0B0B0; stroke-width: 1; }
-.cg-axis { stroke: #B0B0B0; stroke-width: 1; }
+.cg-grid,
+.cg-axis {
+  stroke: #B0B0B0;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+
+#cgLine,
+#retCurve,
+#retFill,
+#cgFill,
+#mc-vline,
+#retCLine,
+#retCDot,
+.cg-dot {
+  vector-effect: non-scaling-stroke;
+  shape-rendering: geometricPrecision;
+}
 
 .cg-lbl {
   font-size: 10.5px;
@@ -1838,7 +1883,30 @@ body {
   font-weight: 500;
 }
 
-.cg-dot { transition: cx 0.25s ease, cy 0.25s ease; }
+#mainChart text,
+#retChart text {
+  font-family: var(--f) !important;
+}
+
+#mainChart .cg-lbl {
+  font-family: "Roboto", "TikTok Sans", Arial, sans-serif !important;
+  font-weight: 400 !important;
+  font-variant-numeric: proportional-nums;
+  font-feature-settings: "pnum" 1, "tnum" 0;
+  letter-spacing: 0;
+}
+
+#retChart .cg-lbl {
+  font-weight: 400 !important;
+}
+
+.cg-dot {
+  transition: cx 0.2s ease, cy 0.2s ease;
+}
+
+.cg-hit {
+  pointer-events: all;
+}
 
 .cg-xaxis {
   display: flex; justify-content: space-between;
@@ -1857,9 +1925,26 @@ body {
 
 /* ── Retention card ── */
 .ret-bold {
-  font-size: 11.5px; font-weight: 700;
+  font-size: 11.5px; font-weight: 700 !important;
   color: #161823; line-height: 1.45;
   margin: 10px 0 7px;
+}
+.pct-strong {
+  font-size: inherit;
+  font-weight: 700 !important;
+  font-variation-settings: "wght" 700;
+}
+
+.ret-pct {
+  font-size: inherit;
+  font-weight: 400 !important;
+  font-variation-settings: normal;
+}
+
+.ret-time {
+  font-size: inherit;
+  font-weight: 400 !important;
+  font-variation-settings: normal;
 }
 .ret-detail {
   font-size: 11.5px; color: #888;
@@ -1963,15 +2048,15 @@ body {
   align-items: baseline; margin-bottom: 6px;
 }
 .bi-lbl { font-size: 13px; font-weight: 400; color: #161823; }
-.bi-val { font-size: 13px; font-weight: 700; color: #161823; font-variant-numeric: tabular-nums; }
+.bi-val { font-size: 13px; font-weight: 700 !important; color: #161823; font-variant-numeric: tabular-nums; }
 
 .bi-track {
-  height: 8px; background: #ebebeb;
-  border-radius: 2px; overflow: hidden;
+  height: 12px; background: #ebebeb;
+  border-radius: 3px; overflow: hidden;
 }
 .bi-fill {
   height: 100%; background: #0075DC;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 /* ── Promote card ── */
@@ -1987,7 +2072,7 @@ body {
 .promote-card svg { color: #bbbbbb; flex-shrink: 0; }
 
 .promo-ttl {
-  font-size: 15px; font-weight: 600;
+  font-size: 15px; font-weight: 700 !important;
   color: #161823;
   margin-bottom: 3px;
 }
@@ -2006,19 +2091,19 @@ body {
 .other-posts-title {
   color: #161823;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700 !important;
   line-height: 1.2;
   margin: 0;
 }
 .other-posts-thumbs {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 .other-post-thumb {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   border-radius: 6px;
   overflow: hidden;
   display: block;
@@ -2139,7 +2224,7 @@ body {
 
 .v-tot {
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 700 !important;
   color: #161823;
   margin: 12px 0 6px 0;
   line-height: 1;
@@ -2177,29 +2262,36 @@ body {
   display: flex;
   justify-content: space-between;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 700 !important;
   color: #161823;
   margin-bottom: 6px;
 }
 
 .v-type-lbls-btm {
   font-size: 13.5px;
-  font-weight: 400;
+  font-weight: 400 !important;
   color: #161823;
   margin-top: 6px;
   margin-bottom: 0;
 }
 
+#vtNewPct,
+#vtRetPct,
+#vtNonPct,
+#vtFolPct {
+  font-weight: 700 !important;
+}
+
 .stacked-bar-wrap {
   display: flex;
   width: 100%;
-  height: 8px;
+  height: 10px;
   gap: 2px; /* white gap between them */
 }
 
 .stacked-bar {
   height: 100%;
-  border-radius: 2px;
+  border-radius: 3px;
 }
 
 .sb-dark {
@@ -2255,6 +2347,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
+  font-weight: 700 !important;
 }
 
 .vl-dot {
@@ -2268,7 +2361,7 @@ body {
 .dt-other { background: #CDE3F8; } /* Pale blue/gray */
 
 .vl-right {
-  font-weight: 600;
+  font-weight: 700 !important;
   display: flex;
   align-items: center;
   gap: 1px;
@@ -2285,6 +2378,157 @@ body {
   margin-bottom: 0;
 }
 
-body.hide-dots .cg-dot, body.hide-dots #retCDot {
+/* Analytics type bump: +2px for Overview and Viewers text only. */
+.app-header .hdr-title-text,
+.hdr-title {
+  font-size: 19px !important;
+  font-weight: 700 !important;
+}
+
+.app-header .hdr-studio {
+  font-size: 14px !important;
+}
+
+.page-scroll .thumb-placeholder .thumb-txt {
+  font-size: 10px !important;
+}
+
+.page-scroll .thumb-placeholder .thumb-fmt {
+  font-size: 9px !important;
+}
+
+.page-scroll .vt-top {
+  font-size: 9.5px !important;
+}
+
+.page-scroll .vt-bot {
+  font-size: 9px !important;
+}
+
+.page-scroll .vt-watermark {
+  font-size: 8px !important;
+}
+
+.page-scroll .vt-dur {
+  font-size: 16.5px !important;
+}
+
+.page-scroll .vid-date {
+  font-size: 14.5px !important;
+}
+
+.page-scroll .eng-col span {
+  font-size: 16.5px !important;
+}
+
+.page-scroll .tab-btn {
+  font-size: 16.5px !important;
+}
+
+.page-scroll .card-ttl {
+  font-size: 18px !important;
+}
+
+.page-scroll .tog-btn {
+  font-size: 13.5px !important;
+}
+
+.page-scroll .card-sub {
+  font-size: 13.5px !important;
+}
+
+.page-scroll .mc-lbl {
+  font-size: 13.5px !important;
+}
+
+.page-scroll .mc-val {
+  font-size: 21px !important;
+}
+
+.page-scroll .cg-lbl,
+.page-scroll .cg-xaxis {
+  font-size: 12.5px !important;
+}
+
+.page-scroll .chart-note p {
+  font-size: 13px !important;
+}
+
+.page-scroll .ret-bold,
+.page-scroll .ret-detail {
+  font-size: 13.5px !important;
+}
+
+.page-scroll .rp-top {
+  font-size: 10.5px !important;
+}
+
+.page-scroll .rp-watermark {
+  font-size: 9px !important;
+}
+
+.page-scroll .rp-caption,
+.page-scroll .scrub-lbl-l,
+.page-scroll .scrub-lbl-r {
+  font-size: 13px !important;
+}
+
+.page-scroll .bi-lbl,
+.page-scroll .bi-val {
+  font-size: 15px !important;
+}
+
+.page-scroll .promo-ttl {
+  font-size: 17px !important;
+}
+
+.page-scroll .promo-sub {
+  font-size: 14px !important;
+}
+
+.page-scroll .other-posts-title {
+  font-size: 14px !important;
+}
+
+.page-scroll #mc-tooltip {
+  font-size: 14.5px !important;
+}
+
+.page-scroll #mct-date {
+  font-size: 13px !important;
+}
+
+.page-scroll #sq-low-traffic-msg,
+.page-scroll #vTotalProcessing,
+.page-scroll #vTypesProcessingTop,
+.page-scroll #vTypesProcessingBtm {
+  font-size: 16px !important;
+}
+
+.page-scroll .v-tot {
+  font-size: 26px !important;
+}
+
+.page-scroll .v-diff {
+  font-size: 15.5px !important;
+}
+
+.page-scroll .v-diff-ico {
+  font-size: 12px !important;
+}
+
+.page-scroll .v-type-lbls {
+  font-size: 16px !important;
+}
+
+.page-scroll .v-type-lbls-btm {
+  font-size: 15.5px !important;
+}
+
+.page-scroll .vl-item {
+  font-size: 16.5px !important;
+}
+
+body.hide-dots #retCDot {
   display: none !important;
 }

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TikTok Studio - Video Analytics</title>
-    <link rel="stylesheet" href="styles-new.css?v=93">
-    <link rel="stylesheet" href="fonts.css?v=4">
+    <link rel="stylesheet" href="styles-new.css?v=137">
+    <link rel="stylesheet" href="fonts.css?v=6">
     <style>
     /* ══ APP HEADER ══ */
     .app-header {
@@ -65,6 +65,7 @@
       </div>
     </div>
     <button id="dotToggleBtn" class="rotate-btn" style="background: linear-gradient(135deg, #6366f1, #4f46e5);">Titik Grafik</button>
+    <button id="navbarIconBtn" class="rotate-btn" type="button" data-navbar-icon-toggle style="background: linear-gradient(135deg, #334155, #0f172a);">Hide Navbar Icon</button>
     
     <button id="resizeBtn" class="rotate-btn" style="background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="document.getElementById('frameMenu').classList.toggle('show'); document.getElementById('sbMenu').classList.remove('show'); event.stopPropagation();">Ganti Ukuran ▾</button>
     <div id="frameMenu" class="frame-menu" style="right: 165px; top: 0; width: 220px; position: absolute;">
@@ -283,9 +284,8 @@
     <!-- ══ APP HEADER ══ -->
     <div class="app-header">
       <button class="hdr-back">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M20 8L12 16L20 24M13 16H28"></path>
         </svg>
       </button>
       <div class="hdr-center">
@@ -480,6 +480,6 @@
 
 </div><!-- /phone-wrap -->
 
-<script src="viewers.js?v=42"></script>
+<script src="viewers.js?v=45"></script>
 </body>
 </html>

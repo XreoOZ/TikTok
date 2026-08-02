@@ -109,6 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvasZoomOutBtn = document.getElementById("canvasZoomOut");
   const canvasZoomInBtn = document.getElementById("canvasZoomIn");
   const DATA_PRESETS_STORAGE_KEY = "tiktokMockupDataPresetsV1";
+  const NAVBAR_ICON_STORAGE_KEY = "tiktokMockupNavbarIconVisibleV1";
   let canvasZoom = 0.85;
   try {
     const savedZoom = parseFloat(localStorage.getItem(CANVAS_ZOOM_STORAGE_KEY));
@@ -142,6 +143,40 @@ document.addEventListener("DOMContentLoaded", () => {
     canvasZoomInBtn.addEventListener("click", () => setCanvasZoom(canvasZoom + CANVAS_ZOOM_STEP));
   }
   syncCanvasZoomUI();
+
+  function getStoredNavbarIconVisibility() {
+    try {
+      const raw = localStorage.getItem(NAVBAR_ICON_STORAGE_KEY);
+      if (raw === null) return true;
+      return raw !== "0";
+    } catch (err) {
+      return true;
+    }
+  }
+
+  function applyNavbarIconVisibility(isVisible, shouldSave = true) {
+    const visible = !!isVisible;
+    document.body.classList.toggle("hide-navbar-icons", !visible);
+    document.querySelectorAll("[data-navbar-icon-toggle]").forEach(btn => {
+      btn.textContent = visible ? "Hide Navbar Icon" : "Show Navbar Icon";
+      btn.setAttribute("aria-pressed", visible ? "true" : "false");
+    });
+    if (shouldSave) {
+      localStorage.setItem(NAVBAR_ICON_STORAGE_KEY, visible ? "1" : "0");
+    }
+  }
+
+  function initNavbarIconToggle() {
+    const btn = document.getElementById("navbarIconBtn");
+    applyNavbarIconVisibility(getStoredNavbarIconVisibility(), false);
+    if (!btn || window.__tiktokNavbarIconToggleInitialized) return;
+    window.__tiktokNavbarIconToggleInitialized = true;
+    btn.addEventListener("click", () => {
+      const hidden = document.body.classList.contains("hide-navbar-icons");
+      applyNavbarIconVisibility(hidden, true);
+    });
+  }
+  initNavbarIconToggle();
   
   let isRotated = false;
   const rotateBtn = document.getElementById("rotateBtn");
@@ -517,11 +552,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const timeEl = document.getElementById("sb-time-display");
   if (timeEl) {
     if (!!sIcons.redclock) {
+      timeEl.classList.add("is-recording");
       timeEl.style.backgroundColor = '#ff3b30';
       timeEl.style.color = '#fff';
       timeEl.style.padding = '2px 10px';
       timeEl.style.borderRadius = '12px';
     } else {
+      timeEl.classList.remove("is-recording");
       timeEl.style.backgroundColor = 'transparent';
       timeEl.style.color = '#333';
       timeEl.style.padding = '0';
@@ -599,19 +636,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   
   function applyBatteryLevel(val) {
+    const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
     const rectNormal = document.getElementById("battery-level");
     if (rectNormal) {
       const maxW = 14;
-      rectNormal.setAttribute("width", (maxW * (val / 100)).toString());
-      rectNormal.setAttribute("fill", val <= 20 ? "#ff3b30" : "#333");
+      rectNormal.setAttribute("width", (maxW * (pct / 100)).toFixed(2));
+      rectNormal.setAttribute("fill", pct <= 20 ? "#ff3b30" : "#333");
     }
     const rectText = document.getElementById("battery-level-text");
     const txtVal = document.getElementById("battery-text-val");
     if (rectText && txtVal) {
       const maxW = 25;
-      rectText.setAttribute("width", (maxW * (val / 100)).toString());
-      rectText.setAttribute("fill", val <= 20 ? "#ff3b30" : "#e0e0e0");
-      txtVal.textContent = val;
+      rectText.setAttribute("width", (maxW * (pct / 100)).toFixed(2));
+      rectText.setAttribute("fill", pct <= 20 ? "#ff3b30" : "#e0e0e0");
+      txtVal.textContent = pct;
     }
   }
   applyBatteryLevel(sIcons.batteryPct);
@@ -683,20 +721,22 @@ document.addEventListener("DOMContentLoaded", () => {
   
   window.toggleRedClock = function(isChecked) {
     const rawData = localStorage.getItem("tiktokMockupData");
-    let data = null;
+    let data = {};
     try { data = JSON.parse(rawData); } catch(e){}
-    if (!data) return;
+    if (!data) data = {};
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.redclock = isChecked;
     
     const timeEl = document.getElementById("sb-time-display");
     if (timeEl) {
       if (isChecked) {
+        timeEl.classList.add("is-recording");
         timeEl.style.backgroundColor = '#ff3b30';
         timeEl.style.color = '#fff';
         timeEl.style.padding = '2px 10px';
         timeEl.style.borderRadius = '12px';
       } else {
+        timeEl.classList.remove("is-recording");
         timeEl.style.backgroundColor = 'transparent';
         timeEl.style.color = '#333';
         timeEl.style.padding = '0';
@@ -721,6 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data) return;
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.batteryType = value;
+    applyBatteryLevel(data.statusBarIcons.batteryPct || 100);
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
     syncMirroredStatusBars();
   };
@@ -809,7 +850,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isNaN(wtNum) && TOTAL_SEC > 0) {
       const pct = (wtNum / TOTAL_SEC) * 100;
       const formattedPct = pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1);
-      retAvgWatch.innerHTML = `On average, viewers watched ${formattedPct}% of your video.`;
+      retAvgWatch.innerHTML = `On average, viewers watched <span class="pct-strong">${formattedPct}%</span> of your video.`;
     }
   }
 
@@ -829,7 +870,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const PLOT_RIGHT = AXIS_RIGHT - 2.5;
   const PLOT_TOP = 15;
   const AXIS_BOTTOM = 165;
-  const PLOT_BOTTOM = 162.5;
+  const PLOT_BOTTOM = AXIS_BOTTOM;
   const PLOT_HEIGHT = PLOT_BOTTOM - PLOT_TOP;
   let CX = Array.from({ length: 7 }, (_, i) => PLOT_LEFT + ((PLOT_RIGHT - PLOT_LEFT) / 6) * i);
   const FILL_BOT = AXIS_BOTTOM;
@@ -839,11 +880,11 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   
   let datasets = {
-    views: { ylabels: ["5.3K", "3.5K", "1.8K"], ys: [165, 180, 172, 163, 165, 165, 15] },
-    playtime: { ylabels: ["3.6h", "2.4h", "1.2h"], ys: [92, 115, 140, 108, 68, 128, 42] },
-    watchtime: { ylabels: ["4.0s", "2.5s", "1.0s"], ys: [102, 148, 162, 88, 132, 118, 72] },
-    fullvideo: { ylabels: ["3.0%", "2.0%", "1.0%"], ys: [175, 160, 168, 145, 122, 140, 88] },
-    followers: { ylabels: ["6", "4", "2"], ys: [138, 162, 102, 175, 148, 155, 48] },
+    views: { ylabels: ["5.3K", "3.5K", "1.8K"], ys: [165, 180, 172, 163, 165, 165, 15], raw: [0, 0, 0, 0, 0, 0, 5300] },
+    playtime: { ylabels: ["3.6h", "2.4h", "1.2h"], ys: [92, 115, 140, 108, 68, 128, 42], raw: [1.8, 1.3, 0.7, 1.5, 2.4, 1.0, 3.0] },
+    watchtime: { ylabels: ["4.0s", "2.5s", "1.0s"], ys: [102, 148, 162, 88, 132, 118, 72], raw: [2.0, 0.9, 0.3, 2.4, 1.2, 1.6, 2.8] },
+    fullvideo: { ylabels: ["3.0%", "2.0%", "1.0%"], ys: [175, 160, 168, 145, 122, 140, 88], raw: [0.2, 0.5, 0.3, 0.9, 1.4, 1.0, 2.1] },
+    followers: { ylabels: ["6", "4", "2"], ys: [138, 162, 102, 175, 148, 155, 48], raw: [2, 0, 4, 0, 1, 1, 5] },
   };
 
   if(inputData && inputData.metrics) {
@@ -881,7 +922,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
 
       let dsKey = key.toLowerCase();
-      datasets[dsKey] = { ylabels, ys };
+      datasets[dsKey] = { ylabels, ys, raw: arr.slice() };
       
       const valEl = document.getElementById(`v-${dsKey}`);
       if(valEl) valEl.textContent = inputData.metrics[key].val;
@@ -994,10 +1035,36 @@ document.addEventListener("DOMContentLoaded", () => {
   const svg      = document.getElementById("mainChart");
 
   const today = new Date();
-  const updatedDateEl = document.querySelector(".card-sub");
-  if (updatedDateEl) {
-    updatedDateEl.textContent = `Updated on ${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}.`;
+  const UPDATED_MODE_KEY = "tiktokMockupKeyMetricsUpdateModeV1";
+
+  function getStoredUpdatedMode() {
+    if (inputData && inputData.keyMetricsUpdateMode) {
+      return inputData.keyMetricsUpdateMode === "realtime" ? "realtime" : "date";
+    }
+    try {
+      const raw = localStorage.getItem(UPDATED_MODE_KEY);
+      return raw === "realtime" ? "realtime" : "date";
+    } catch (err) {
+      return "date";
+    }
   }
+
+  function formatUpdatedOnText() {
+    return `Updated on ${today.getMonth() + 1}/${today.getDate()}/${today.getFullYear()}.`;
+  }
+
+  function applyUpdatedMode(mode, shouldSave = true) {
+    const safeMode = mode === "realtime" ? "realtime" : "date";
+    const updatedDateEl = document.getElementById("updated-mode-text");
+    if (updatedDateEl) {
+      updatedDateEl.textContent = safeMode === "realtime" ? "Updated in real time." : formatUpdatedOnText();
+    }
+    if (shouldSave) {
+      localStorage.setItem(UPDATED_MODE_KEY, safeMode);
+    }
+  }
+
+  applyUpdatedMode(getStoredUpdatedMode(), false);
 
   const cgFill   = document.getElementById("cgFill");
   const cgLine   = document.getElementById("cgLine");
@@ -1028,6 +1095,25 @@ document.addEventListener("DOMContentLoaded", () => {
       cgDotsGroup.innerHTML = "";
       dots = [];
       pts.forEach((p, i) => {
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        hit.setAttribute("class", "cg-hit");
+        hit.setAttribute("cx", p.x);
+        hit.setAttribute("cy", p.y);
+        hit.setAttribute("r", "12");
+        hit.setAttribute("fill", "transparent");
+        hit.setAttribute("stroke", "transparent");
+        hit.style.cursor = "pointer";
+        hit.style.pointerEvents = "all";
+        hit.addEventListener("pointerdown", (event) => {
+          event.stopPropagation();
+          showChartPoint(i, true);
+        });
+        hit.addEventListener("click", (event) => {
+          event.stopPropagation();
+          showChartPoint(i, true);
+        });
+        cgDotsGroup.appendChild(hit);
+
         const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         dot.setAttribute("class", "cg-dot");
         dot.setAttribute("id", `d${i}`);
@@ -1037,6 +1123,7 @@ document.addEventListener("DOMContentLoaded", () => {
         dot.setAttribute("fill", "#ffffff");
         dot.setAttribute("stroke", "#0075DC");
         dot.setAttribute("stroke-width", "1.2");
+        dot.style.pointerEvents = "none";
         dot.style.display = document.body.classList.contains("hide-dots") ? "none" : "block";
         cgDotsGroup.appendChild(dot);
         dots.push(dot);
@@ -1055,12 +1142,14 @@ document.addEventListener("DOMContentLoaded", () => {
       cell.addEventListener("click", () => {
         cells.forEach(c => c.classList.remove("active"));
         cell.classList.add("active");
+        selectedChartIdx = null;
         renderChart(cell.dataset.metric);
         // Hide tooltip when switching tabs
         document.getElementById("mc-vline").style.display = "none";
         document.getElementById("mc-tooltip").style.display = "none";
         dots.forEach(dot => {
           if (dot) dot.setAttribute("r", "1.8");
+          if (dot) dot.setAttribute("stroke-width", "1.2");
         });
       });
     });
@@ -1071,65 +1160,91 @@ document.addEventListener("DOMContentLoaded", () => {
     const mcTooltip = document.getElementById("mc-tooltip");
     const mctDate = document.getElementById("mct-date");
     const mctVal = document.getElementById("mct-val");
+    let selectedChartIdx = null;
 
     if (mainChart) {
-      mainChart.addEventListener("click", (e) => {
+      const getNearestChartIndex = (clientX) => {
         const rect = mainChart.getBoundingClientRect();
-        // Calculate X coordinate relative to the viewBox width (320)
-        const clickX = ((e.clientX - rect.left) / rect.width) * 320;
-        
-        // Find nearest CX
+        const chartX = ((clientX - rect.left) / rect.width) * 320;
         let nearestIdx = 0;
         let minDist = Infinity;
         CX.forEach((cx, i) => {
-          const dist = Math.abs(cx - clickX);
+          const dist = Math.abs(cx - chartX);
           if (dist < minDist) {
             minDist = dist;
             nearestIdx = i;
           }
         });
+        return nearestIdx;
+      };
 
-        // Get the current dataset
+      const formatChartValue = (dsKey, rawVal) => {
+        if (dsKey === "fullvideo") return rawVal.toFixed(1) + "%";
+        if (dsKey === "playtime") return rawVal.toFixed(1) + "h";
+        if (dsKey === "watchtime") return rawVal.toFixed(1) + "s";
+        if (dsKey === "followers") return rawVal;
+        return formatYLabel(rawVal);
+      };
+
+      const applyChartDotState = (activeIdx) => {
+        const hideInactiveDots = document.body.classList.contains("hide-dots");
+        dots.forEach((dot, i) => {
+          if (!dot) return;
+          const active = activeIdx !== null && i === activeIdx;
+          dot.style.display = hideInactiveDots && !active ? "none" : "block";
+          dot.setAttribute("r", active ? "4.8" : "1.8");
+          dot.setAttribute("stroke-width", active ? "2" : "1.2");
+        });
+      };
+
+      const showChartPoint = (idx, persist = false) => {
+        if (!dots.length) return;
+        const safeIdx = Math.max(0, Math.min(dots.length - 1, idx));
+        if (persist) selectedChartIdx = safeIdx;
+
         const dsKey = currentMetricKey.toLowerCase();
+        const cx = CX[safeIdx];
+        const rect = mainChart.getBoundingClientRect();
         const ds = datasets[dsKey] || datasets.views;
-        
-        // Update SVG line
-        const cx = CX[nearestIdx];
+        const rawVal = Array.isArray(ds.raw) && ds.raw[safeIdx] !== undefined ? ds.raw[safeIdx] : 0;
+        const formattedVal = formatChartValue(dsKey, rawVal);
+
         mcVline.setAttribute("x1", cx);
         mcVline.setAttribute("x2", cx);
         mcVline.style.display = "block";
 
-        // Update UI dots
-        dots.forEach((dot, i) => {
-          if (dot) {
-            dot.setAttribute("r", i === nearestIdx ? "3.5" : "1.8");
-          }
-        });
+        applyChartDotState(safeIdx);
 
-        // Format raw value
-        let rawVal = currentData.metrics[dsKey] && currentData.metrics[dsKey].chart ? currentData.metrics[dsKey].chart[nearestIdx] : 0;
-        let formattedVal = "";
-        if (dsKey === "fullvideo") {
-          formattedVal = rawVal.toFixed(1) + "%";
-        } else if (dsKey === "playtime") {
-          formattedVal = rawVal.toFixed(1) + "h";
-        } else if (dsKey === "watchtime") {
-          formattedVal = rawVal.toFixed(1) + "s";
-        } else if (dsKey === "followers") {
-          formattedVal = rawVal;
-        } else {
-          formattedVal = formatYLabel(rawVal);
-        }
-
-        // Update Tooltip
-        mctDate.textContent = currentData.dates ? currentData.dates[nearestIdx] : "Day " + (nearestIdx + 1);
+        mctDate.textContent = inputData && inputData.dates && inputData.dates[safeIdx] ? inputData.dates[safeIdx] : "Day " + (safeIdx + 1);
         mctVal.textContent = formattedVal;
-        
-        // Position tooltip
-        // clickX is in SVG coords (320), we need CSS pixels relative to the chart-box
+
         const tooltipX = (cx / 320) * rect.width;
         mcTooltip.style.left = tooltipX + "px";
         mcTooltip.style.display = "block";
+      };
+
+      const clearChartPoint = () => {
+        if (selectedChartIdx !== null) {
+          showChartPoint(selectedChartIdx, true);
+          return;
+        }
+        mcVline.style.display = "none";
+        mcTooltip.style.display = "none";
+        applyChartDotState(null);
+      };
+
+      mainChart.addEventListener("pointermove", (e) => {
+        const idx = getNearestChartIndex(e.clientX);
+        showChartPoint(idx, false);
+      });
+
+      mainChart.addEventListener("pointerleave", () => {
+        clearChartPoint();
+      });
+
+      mainChart.addEventListener("click", (e) => {
+        const idx = getNearestChartIndex(e.clientX);
+        showChartPoint(idx, true);
       });
     }
 
@@ -1909,7 +2024,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
     const retPct = retentionAtTime(sec);
-    retTimeLabel.textContent = `00:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")} (${Math.round(retPct)}%)`;
+    const retTimeText = `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    retTimeLabel.innerHTML = `<span class="ret-time">${retTimeText}</span> (<span class="ret-pct">${Math.round(retPct)}%</span>)`;
 
     // Sync video frame!
     if (!skipSync && retVid && retVid.readyState >= 1) {

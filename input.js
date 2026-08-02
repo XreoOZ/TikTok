@@ -86,6 +86,61 @@ document.addEventListener("DOMContentLoaded", () => {
     return Number.isFinite(parsed) ? parsed : (fallback ?? 0);
   }
 
+  const MONTH_SHORTS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  function normalizeMonthShort(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "Jul";
+    const lower = raw.toLowerCase();
+    const exact = MONTH_SHORTS.find(month => month.toLowerCase() === lower);
+    if (exact) return exact;
+
+    const match = MONTH_SHORTS.find(month => {
+      const short = month.toLowerCase();
+      return lower.startsWith(short) || short.startsWith(lower.slice(0, 3));
+    });
+    if (match) return match;
+
+    const base = raw.slice(0, 3);
+    return base.charAt(0).toUpperCase() + base.slice(1).toLowerCase();
+  }
+
+  function monthIndexFromShort(value) {
+    const short = normalizeMonthShort(value).toLowerCase();
+    return MONTH_SHORTS.findIndex(month => month.toLowerCase() === short);
+  }
+
+  function clampDayOfMonth(value) {
+    let day = parseInt(value, 10) || 1;
+    if (day < 1) day = 1;
+    if (day > 31) day = 31;
+    return day;
+  }
+
+  function parseChartDateLabel(label) {
+    const match = String(label || "").trim().match(/^([A-Za-z]{3})\s+(\d{1,2})$/);
+    if (!match) return null;
+    return {
+      month: normalizeMonthShort(match[1]),
+      day: clampDayOfMonth(match[2])
+    };
+  }
+
+  function buildChartDateLabels(startMonth, startDay, numDays, year) {
+    const monthIndex = monthIndexFromShort(startMonth);
+    const safeMonthIndex = monthIndex >= 0 ? monthIndex : 0;
+    const safeYear = parseInt(year, 10) || 2026;
+    const safeDay = clampDayOfMonth(startDay);
+    const startDate = new Date(safeYear, safeMonthIndex, safeDay);
+    const totalDays = clampNumDays(numDays);
+
+    return Array.from({ length: totalDays }, (_, i) => {
+      const d = new Date(startDate);
+      d.setDate(startDate.getDate() + i);
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }).replace(/\./g, "");
+    });
+  }
+
   const TIER_1_2_COUNTRIES = [
     "United States", "United Kingdom", "Canada", "Australia", "Germany",
     "France", "Netherlands", "Sweden", "Norway", "Denmark",
@@ -168,6 +223,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const OTHER_POST_COUNT = 3;
+  const KEY_METRICS_UPDATE_MODE_KEY = "tiktokMockupKeyMetricsUpdateModeV1";
+  const DEFAULT_LOCATION_COUNT = 6;
+
+  function normalizeKeyMetricsUpdateMode(value) {
+    return value === "realtime" ? "realtime" : "date";
+  }
+
+  function readStoredKeyMetricsUpdateMode() {
+    try {
+      return normalizeKeyMetricsUpdateMode(localStorage.getItem(KEY_METRICS_UPDATE_MODE_KEY));
+    } catch (err) {
+      return "date";
+    }
+  }
 
   function normalizeOtherPostValue(entry) {
     if (!entry) return "";
@@ -184,6 +253,29 @@ document.addEventListener("DOMContentLoaded", () => {
       OTHER_POST_COUNT,
       ""
     );
+  }
+
+  function normalizeLocationsForInput(list) {
+    const locations = Array.isArray(list)
+      ? list.map(item => ({
+          label: String(item && item.label ? item.label : "").trim(),
+          pct: item && item.pct !== undefined && item.pct !== null ? item.pct : ""
+        }))
+      : [];
+
+    while (locations.length < DEFAULT_LOCATION_COUNT) {
+      locations.push({ label: "", pct: "" });
+    }
+
+    return locations;
+  }
+
+  function escapeAttr(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   }
 
   function fileToThumbnailDataUrl(file, maxSize = 180, quality = 0.86) {
@@ -285,6 +377,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   const DEFAULT_DATA = {
+    videoInfo: {
+      month: "Jun",
+      date: "10",
+      year: "2026",
+      time: "14:10",
+      dur: "21.97s"
+    },
     engagement: {
       views: "2,245",
       likes: "59",
@@ -301,6 +400,9 @@ document.addEventListener("DOMContentLoaded", () => {
       privacyText: "Privacy settings"
     },
     numDays: 4,
+    chartStartMonth: "Jul",
+    chartStartDay: 14,
+    keyMetricsUpdateMode: "date",
     dates: ["Jul 14", "Jul 15", "Jul 16", "Jul 17"],
     metrics: {
       views: { val: "2.2K", chart: [1200, 200, 800, 45] },
@@ -360,10 +462,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const inputData = readSavedMockupData();
   let currentData = inputData || DEFAULT_DATA;
+  currentData.videoInfo = { ...DEFAULT_DATA.videoInfo, ...(currentData.videoInfo || {}) };
   currentData.feedText = { ...DEFAULT_DATA.feedText, ...(currentData.feedText || {}) };
   currentData.numDays = clampNumDays(currentData.numDays || (currentData.dates && currentData.dates.length) || DEFAULT_DATA.numDays);
-  currentData.dates = normalizeListLength(currentData.dates, currentData.numDays, "");
+  currentData.keyMetricsUpdateMode = normalizeKeyMetricsUpdateMode(currentData.keyMetricsUpdateMode || readStoredKeyMetricsUpdateMode());
+  const parsedFirstDate = parseChartDateLabel(Array.isArray(currentData.dates) ? currentData.dates[0] : "");
+  currentData.chartStartMonth = normalizeMonthShort(
+    currentData.chartStartMonth ||
+    (parsedFirstDate && parsedFirstDate.month) ||
+    currentData.videoInfo.month ||
+    DEFAULT_DATA.chartStartMonth
+  );
+  currentData.chartStartDay = clampDayOfMonth(
+    currentData.chartStartDay ||
+    (parsedFirstDate && parsedFirstDate.day) ||
+    currentData.videoInfo.date ||
+    DEFAULT_DATA.chartStartDay
+  );
+  currentData.dates = buildChartDateLabels(currentData.chartStartMonth, currentData.chartStartDay, currentData.numDays, currentData.videoInfo.year);
+  currentData.viewers = currentData.viewers || DEFAULT_DATA.viewers;
+  currentData.viewers.locations = normalizeLocationsForInput(currentData.viewers.locations || DEFAULT_DATA.viewers.locations);
   currentData.otherPosts = normalizeOtherPosts(currentData.otherPosts || DEFAULT_DATA.otherPosts);
+  let locationsState = currentData.viewers.locations.slice();
   let otherPostsState = currentData.otherPosts.slice();
 
   // Initialize UI
@@ -385,6 +505,59 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("feed-description").value = currentData.feedText.description;
   document.getElementById("feed-views-suffix").value = currentData.feedText.viewsSuffix;
   document.getElementById("feed-privacy").value = currentData.feedText.privacyText;
+  const keyMetricsUpdateModeInput = document.getElementById("keymetrics-update-mode");
+  if (keyMetricsUpdateModeInput) {
+    keyMetricsUpdateModeInput.value = currentData.keyMetricsUpdateMode;
+    keyMetricsUpdateModeInput.addEventListener("change", () => {
+      currentData.keyMetricsUpdateMode = normalizeKeyMetricsUpdateMode(keyMetricsUpdateModeInput.value);
+    });
+  }
+
+  function readLocationRowsFromDom() {
+    const rows = Array.from(document.querySelectorAll(".location-row"));
+    return rows.map(row => {
+      const nameInput = row.querySelector(".vl-name");
+      const pctInput = row.querySelector(".vl-pct");
+      return {
+        label: nameInput ? nameInput.value.trim() : "",
+        pct: pctInput ? pctInput.value : ""
+      };
+    });
+  }
+
+  function renderLocationInputs() {
+    const grid = document.getElementById("locations-grid");
+    if (!grid) return;
+
+    grid.innerHTML = "";
+    locationsState.forEach((item, idx) => {
+      const row = document.createElement("div");
+      row.className = "location-row";
+      row.innerHTML = `
+        <div class="input-group">
+          <label>Loc ${idx + 1} Name</label>
+          <input type="text" class="vl-name" id="vl-n${idx + 1}" value="${escapeAttr(item.label)}">
+        </div>
+        <div class="input-group">
+          <label>Loc ${idx + 1} (%)</label>
+          <input type="number" class="vl-pct" step="0.1" id="vl-p${idx + 1}" value="${escapeAttr(item.pct)}">
+        </div>
+        <button type="button" class="location-remove" data-location-remove="${idx}" aria-label="Remove location ${idx + 1}">Hapus</button>
+      `;
+      grid.appendChild(row);
+    });
+
+    grid.querySelectorAll("[data-location-remove]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        locationsState = readLocationRowsFromDom();
+        if (locationsState.length <= 1) return;
+        locationsState.splice(parseInt(btn.getAttribute("data-location-remove"), 10), 1);
+        renderLocationInputs();
+      });
+    });
+  }
+
+  renderLocationInputs();
 
   function renderOtherPostPreview(index) {
     const preview = document.getElementById(`other-post-preview-${index + 1}`);
@@ -479,19 +652,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if(el) el.value = v.age[i].pct || 0;
       }
     }
-    if(v.locations) {
-      for(let i=0; i<6; i++) {
-        let n = document.getElementById(`vl-n${i+1}`);
-        let p = document.getElementById(`vl-p${i+1}`);
-        if(v.locations[i]) {
-          if(n) n.value = v.locations[i].label || "";
-          if(p) p.value = v.locations[i].pct || 0;
-        } else {
-          if(n) n.value = "";
-          if(p) p.value = "";
-        }
-      }
-    }
   }
 
   function randomizeTrafficSources() {
@@ -523,22 +683,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function randomizeLocations() {
-    const countries = pickUnique(TIER_1_2_COUNTRIES, 6);
+    locationsState = readLocationRowsFromDom();
+    const count = Math.max(1, locationsState.length || DEFAULT_LOCATION_COUNT);
+    const countries = pickUnique(TIER_1_2_COUNTRIES, count);
     const leadPct = randomBetween(60, 90);
     const restTotal = round1(100 - leadPct);
-    const restPcts = allocatePercent(restTotal, [
-      randomBetween(3.0, 7.0),
-      randomBetween(1.6, 4.2),
-      randomBetween(0.8, 2.6),
-      randomBetween(0.4, 1.8),
-      randomBetween(0.2, 1.2)
-    ]).sort((a, b) => b - a);
+    const restWeights = Array.from({ length: Math.max(0, count - 1) }, (_, idx) => {
+      const falloff = Math.max(0.2, count - idx - 1);
+      return falloff * randomBetween(0.7, 1.4);
+    });
+    const restPcts = allocatePercent(restTotal, restWeights).sort((a, b) => b - a);
     const pcts = [leadPct, ...restPcts];
 
-    for (let i = 1; i <= 6; i++) {
-      setInputValue(`vl-n${i}`, countries[i - 1] || "");
-      setInputValue(`vl-p${i}`, pcts[i - 1].toFixed(1));
-    }
+    locationsState = Array.from({ length: count }, (_, idx) => ({
+      label: countries[idx] || "",
+      pct: pcts[idx] !== undefined ? pcts[idx].toFixed(1) : ""
+    }));
+    renderLocationInputs();
   }
 
   function randomizeViewerTypes() {
@@ -582,6 +743,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const randomLocationsBtn = document.getElementById("btn-random-locations");
+  const addLocationBtn = document.getElementById("btn-add-location");
+  if (addLocationBtn) {
+    addLocationBtn.addEventListener("click", () => {
+      locationsState = readLocationRowsFromDom();
+      locationsState.push({ label: "", pct: "" });
+      renderLocationInputs();
+      const nextInput = document.getElementById(`vl-n${locationsState.length}`);
+      if (nextInput) nextInput.focus();
+    });
+  }
   if (randomLocationsBtn) {
     randomLocationsBtn.addEventListener("click", randomizeLocations);
   }
@@ -601,16 +772,44 @@ document.addEventListener("DOMContentLoaded", () => {
     randomAgeBtn.addEventListener("click", randomizeAge);
   }
 
+  const chartMonthInput = document.getElementById("chart-month");
+  const chartStartDayInput = document.getElementById("chart-start-day");
   const numDaysInput = document.getElementById("num-days-input");
+
+  if (chartMonthInput && chartMonthInput.options.length === 0) {
+    MONTH_SHORTS.forEach(month => {
+      const option = document.createElement("option");
+      option.value = month;
+      option.textContent = month;
+      chartMonthInput.appendChild(option);
+    });
+  }
+
+  function syncChartDateStateFromInputs() {
+    if (chartMonthInput) {
+      currentData.chartStartMonth = normalizeMonthShort(chartMonthInput.value || currentData.chartStartMonth);
+      chartMonthInput.value = currentData.chartStartMonth;
+    }
+    if (chartStartDayInput) {
+      currentData.chartStartDay = clampDayOfMonth(chartStartDayInput.value || currentData.chartStartDay);
+      chartStartDayInput.value = currentData.chartStartDay;
+    }
+  }
   
   function renderDynamicGrids(numDays) {
-    // Save current values so they don't get wiped out when changing numbers
-    const currentDates = Array.from(document.querySelectorAll(".inp-date")).map(el => el.value);
+    syncChartDateStateFromInputs();
     const datesGrid = document.getElementById("chart-dates-grid");
+    const generatedDates = buildChartDateLabels(
+      currentData.chartStartMonth,
+      currentData.chartStartDay,
+      numDays,
+      currentData.videoInfo.year
+    );
+    currentData.dates = generatedDates.slice();
     datesGrid.innerHTML = "";
-    for(let i=0; i<numDays; i++) {
-      let val = currentDates[i] !== undefined ? currentDates[i] : (currentData.dates[i] || "");
-      datesGrid.innerHTML += `<div class="input-group"><label>Day ${i+1}</label><input type="text" class="inp-date" value="${val}"></div>`;
+    for(let i=0; i<generatedDates.length; i++) {
+      const val = generatedDates[i] || "";
+      datesGrid.innerHTML += `<div class="input-group chart-date-preview"><label>Day ${i+1}</label><input type="text" class="inp-date" value="${escapeAttr(val)}" readonly></div>`;
     }
 
     const mBlocks = document.querySelectorAll(".metric-block");
@@ -639,6 +838,22 @@ document.addEventListener("DOMContentLoaded", () => {
       block.querySelector(".m-val").value = currentData.metrics[key].val;
     }
   });
+
+  if (chartMonthInput) {
+    chartMonthInput.value = currentData.chartStartMonth;
+    chartMonthInput.addEventListener("change", () => {
+      currentData.chartStartMonth = normalizeMonthShort(chartMonthInput.value);
+      renderDynamicGrids(clampNumDays(numDaysInput ? numDaysInput.value : currentData.numDays));
+    });
+  }
+
+  if (chartStartDayInput) {
+    chartStartDayInput.value = currentData.chartStartDay;
+    chartStartDayInput.addEventListener("input", () => {
+      currentData.chartStartDay = clampDayOfMonth(chartStartDayInput.value);
+      renderDynamicGrids(clampNumDays(numDaysInput ? numDaysInput.value : currentData.numDays));
+    });
+  }
 
   if (numDaysInput) {
     numDaysInput.value = currentData.numDays;
@@ -716,10 +931,13 @@ document.addEventListener("DOMContentLoaded", () => {
   function buildMockupDataFromForm() {
     const previousData = readSavedMockupData() || {};
     const selectedNumDays = clampNumDays(numDaysInput ? numDaysInput.value : document.querySelectorAll(".inp-date").length);
-    const dateValues = normalizeListLength(
-      Array.from(document.querySelectorAll(".inp-date")).map(el => el.value.trim()),
+    syncChartDateStateFromInputs();
+    const selectedChartYear = document.getElementById("vid-year")?.value || currentData.videoInfo.year || DEFAULT_DATA.videoInfo.year;
+    const dateValues = buildChartDateLabels(
+      currentData.chartStartMonth,
+      currentData.chartStartDay,
       selectedNumDays,
-      ""
+      selectedChartYear
     );
 
     const newData = {
@@ -746,6 +964,9 @@ document.addEventListener("DOMContentLoaded", () => {
         privacyText: document.getElementById("feed-privacy").value
       },
       numDays: selectedNumDays,
+      chartStartMonth: currentData.chartStartMonth,
+      chartStartDay: currentData.chartStartDay,
+      keyMetricsUpdateMode: normalizeKeyMetricsUpdateMode(document.getElementById("keymetrics-update-mode")?.value),
       dates: dateValues,
       metrics: {},
       retention: RETENTION_PRESETS[selectedRetPresetIndex].data.slice(),
@@ -813,13 +1034,13 @@ document.addEventListener("DOMContentLoaded", () => {
         locations: []
       };
       
-      for(let i=1; i<=6; i++) {
-      let n = document.getElementById("vl-n"+i).value;
-      let p = parseFloat(document.getElementById("vl-p"+i).value);
-      if(n) {
-        newData.viewers.locations.push({ label: n, pct: p||0 });
+    readLocationRowsFromDom().forEach(item => {
+      const label = String(item.label || "").trim();
+      const pct = parseFloat(item.pct);
+      if (label) {
+        newData.viewers.locations.push({ label, pct: Number.isFinite(pct) ? pct : 0 });
       }
-    }
+    });
 
     newData.otherPosts = otherPostsState.slice();
 
@@ -850,6 +1071,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const newData = buildMockupDataFromForm();
 
       localStorage.setItem("tiktokMockupData", JSON.stringify(newData));
+      localStorage.setItem(KEY_METRICS_UPDATE_MODE_KEY, normalizeKeyMetricsUpdateMode(newData.keyMetricsUpdateMode));
       currentData = newData;
 
       const btn = saveBtn;

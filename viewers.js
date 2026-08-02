@@ -57,6 +57,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  const NAVBAR_ICON_STORAGE_KEY = "tiktokMockupNavbarIconVisibleV1";
+
+  function getStoredNavbarIconVisibility() {
+    try {
+      const raw = localStorage.getItem(NAVBAR_ICON_STORAGE_KEY);
+      if (raw === null) return true;
+      return raw !== "0";
+    } catch (err) {
+      return true;
+    }
+  }
+
+  function applyNavbarIconVisibility(isVisible, shouldSave = true) {
+    const visible = !!isVisible;
+    document.body.classList.toggle("hide-navbar-icons", !visible);
+    document.querySelectorAll("[data-navbar-icon-toggle]").forEach(btn => {
+      btn.textContent = visible ? "Hide Navbar Icon" : "Show Navbar Icon";
+      btn.setAttribute("aria-pressed", visible ? "true" : "false");
+    });
+    if (shouldSave) {
+      localStorage.setItem(NAVBAR_ICON_STORAGE_KEY, visible ? "1" : "0");
+    }
+  }
+
+  function initNavbarIconToggle() {
+    const btn = document.getElementById("navbarIconBtn");
+    applyNavbarIconVisibility(getStoredNavbarIconVisibility(), false);
+    if (!btn || window.__tiktokNavbarIconToggleInitialized) return;
+    window.__tiktokNavbarIconToggleInitialized = true;
+    btn.addEventListener("click", () => {
+      const hidden = document.body.classList.contains("hide-navbar-icons");
+      applyNavbarIconVisibility(hidden, true);
+    });
+  }
+  initNavbarIconToggle();
+
   applyNetworkIconStyle(getStoredNetworkIconStyle());
 
   // Populate menu icons with SVGs from the phone frame
@@ -416,11 +452,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const timeEl = document.getElementById("sb-time-display");
   if (timeEl) {
     if (!!sIcons.redclock) {
+      timeEl.classList.add("is-recording");
       timeEl.style.backgroundColor = '#ff3b30';
       timeEl.style.color = '#fff';
       timeEl.style.padding = '2px 10px';
       timeEl.style.borderRadius = '12px';
     } else {
+      timeEl.classList.remove("is-recording");
       timeEl.style.backgroundColor = 'transparent';
       timeEl.style.color = '#333';
       timeEl.style.padding = '0';
@@ -498,19 +536,20 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   
   function applyBatteryLevel(val) {
+    const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
     const rectNormal = document.getElementById("battery-level");
     if (rectNormal) {
       const maxW = 14;
-      rectNormal.setAttribute("width", (maxW * (val / 100)).toString());
-      rectNormal.setAttribute("fill", val <= 20 ? "#ff3b30" : "#333");
+      rectNormal.setAttribute("width", (maxW * (pct / 100)).toFixed(2));
+      rectNormal.setAttribute("fill", pct <= 20 ? "#ff3b30" : "#333");
     }
     const rectText = document.getElementById("battery-level-text");
     const txtVal = document.getElementById("battery-text-val");
     if (rectText && txtVal) {
       const maxW = 25;
-      rectText.setAttribute("width", (maxW * (val / 100)).toString());
-      rectText.setAttribute("fill", val <= 20 ? "#ff3b30" : "#e0e0e0");
-      txtVal.textContent = val;
+      rectText.setAttribute("width", (maxW * (pct / 100)).toFixed(2));
+      rectText.setAttribute("fill", pct <= 20 ? "#ff3b30" : "#e0e0e0");
+      txtVal.textContent = pct;
     }
   }
   applyBatteryLevel(sIcons.batteryPct);
@@ -562,20 +601,22 @@ document.addEventListener("DOMContentLoaded", () => {
   
   window.toggleRedClock = function(isChecked) {
     const rawData = localStorage.getItem("tiktokMockupData");
-    let data = null;
+    let data = {};
     try { data = JSON.parse(rawData); } catch(e){}
-    if (!data) return;
+    if (!data) data = {};
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.redclock = isChecked;
     
     const timeEl = document.getElementById("sb-time-display");
     if (timeEl) {
       if (isChecked) {
+        timeEl.classList.add("is-recording");
         timeEl.style.backgroundColor = '#ff3b30';
         timeEl.style.color = '#fff';
         timeEl.style.padding = '2px 10px';
         timeEl.style.borderRadius = '12px';
       } else {
+        timeEl.classList.remove("is-recording");
         timeEl.style.backgroundColor = 'transparent';
         timeEl.style.color = '#333';
         timeEl.style.padding = '0';
@@ -600,6 +641,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data) return;
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.batteryType = value;
+    applyBatteryLevel(data.statusBarIcons.batteryPct || 100);
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
     syncMirrorsIfPresent();
   };
@@ -664,6 +706,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!data.statusBarIcons) data.statusBarIcons = DEFAULT_SB_ICONS;
     data.statusBarIcons.signalBars = parseInt(val, 10);
     localStorage.setItem("tiktokMockupData", JSON.stringify(data));
+    syncMirrorsIfPresent();
   };
   
   window.toggleTimeFormat = function(format) {

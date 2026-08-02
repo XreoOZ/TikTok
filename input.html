@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <title>Input Data - TikTok Studio</title>
-  <link rel="stylesheet" href="input.css?v=2">
-    <link rel="stylesheet" href="fonts.css?v=4">
+  <link rel="stylesheet" href="input.css?v=5">
+    <link rel="stylesheet" href="fonts.css?v=6">
 </head>
 <body>
   <div class="container">
@@ -53,17 +53,34 @@
 
     <div class="section">
       <h2>4. Chart X-Axis Dates</h2>
-      <div style="margin-bottom: 15px;">
-        <label>Number of days: </label>
-        <input type="number" id="num-days-input" value="7" min="2" max="14" style="width: 60px; padding: 5px; margin-left: 10px; border-radius: 4px; border: 1px solid #ccc;">
+      <div class="grid-3 chart-date-controls">
+        <div class="input-group">
+          <label>Start month</label>
+          <select id="chart-month"></select>
+        </div>
+        <div class="input-group">
+          <label>Start day</label>
+          <input type="number" id="chart-start-day" value="14" min="1" max="31">
+        </div>
+        <div class="input-group">
+          <label>Number of days</label>
+          <input type="number" id="num-days-input" value="7" min="2" max="14">
+        </div>
       </div>
-      <p>Enter the dates for the bottom of the chart.</p>
+      <p>Preview dates are generated automatically from the start month and start day.</p>
       <div class="grid-7" id="chart-dates-grid"></div>
     </div>
 
     <div class="section">
       <h2>5. Key Metrics & Daily Data</h2>
       <p>Enter the main display value, and the 7 daily data points for the chart curve.</p>
+      <div class="input-group" style="max-width: 280px; margin-bottom: 16px;">
+        <label>Updated text mode</label>
+        <select id="keymetrics-update-mode">
+          <option value="date">Updated on date</option>
+          <option value="realtime">Updated in real time</option>
+        </select>
+      </div>
       
       <div class="metric-block" id="block-views" data-key="views">
         <h3>Video Views</h3>
@@ -201,22 +218,12 @@
 
         <div class="section-subhead">
           <h3>Locations</h3>
-          <button type="button" id="btn-random-locations" class="btn-mini">Randomize</button>
+          <div class="section-actions">
+            <button type="button" id="btn-add-location" class="btn-mini">Tambah location</button>
+            <button type="button" id="btn-random-locations" class="btn-mini">Randomize</button>
+          </div>
         </div>
-        <div class="grid-4">
-          <div class="input-group"><label>Loc 1 Name</label><input type="text" id="vl-n1" value="United States"></div>
-          <div class="input-group"><label>Loc 1 (%)</label><input type="number" step="0.1" id="vl-p1" value="82"></div>
-          <div class="input-group"><label>Loc 2 Name</label><input type="text" id="vl-n2" value="United Kingdom"></div>
-          <div class="input-group"><label>Loc 2 (%)</label><input type="number" step="0.1" id="vl-p2" value="9.4"></div>
-          <div class="input-group"><label>Loc 3 Name</label><input type="text" id="vl-n3" value="Canada"></div>
-          <div class="input-group"><label>Loc 3 (%)</label><input type="number" step="0.1" id="vl-p3" value="4.2"></div>
-          <div class="input-group"><label>Loc 4 Name</label><input type="text" id="vl-n4" value="Australia"></div>
-          <div class="input-group"><label>Loc 4 (%)</label><input type="number" step="0.1" id="vl-p4" value="3.1"></div>
-          <div class="input-group"><label>Loc 5 Name</label><input type="text" id="vl-n5" value="Germany"></div>
-          <div class="input-group"><label>Loc 5 (%)</label><input type="number" step="0.1" id="vl-p5" value="1.3"></div>
-          <div class="input-group"><label>Loc 6 Name</label><input type="text" id="vl-n6" value=""></div>
-          <div class="input-group"><label>Loc 6 (%)</label><input type="number" step="0.1" id="vl-p6" value=""></div>
-      </div>
+        <div class="locations-grid" id="locations-grid"></div>
     </div>
 
     <div class="section">
@@ -251,6 +258,6 @@
       <span id="save-msg" style="display:none; color: #4CAF50; margin-left: 15px; font-weight: bold;">Saved successfully! You can go back to the mockup tab.</span>
     </div>
   </div>
-  <script src="input.js?v=24"></script>
+  <script src="input.js?v=27"></script>
 </body>
 </html>

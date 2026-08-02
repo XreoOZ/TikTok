@@ -64,6 +64,13 @@ h4 {
 .section-subhead h3 {
   margin: 0;
 }
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 .btn-mini {
   background: #ffffff;
   color: var(--primary);
@@ -85,6 +92,16 @@ h4 {
 .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .grid-6 { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
 .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+
+.chart-date-controls {
+  margin-bottom: 14px;
+}
+
+.chart-date-preview input[readonly] {
+  background: #f4f6f8;
+  color: #6b7280;
+  cursor: default;
+}
 
 .retention-options {
   display: grid;
@@ -145,7 +162,7 @@ label {
   font-weight: 600;
   color: #555;
 }
-input[type="text"], input[type="number"], textarea {
+input[type="text"], input[type="number"], textarea, select {
   padding: 10px 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -164,6 +181,10 @@ input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(33, 115, 186, 0.15);
 }
+select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(33, 115, 186, 0.15);
+}
 
 .metric-block {
   border: 1px solid #eee;
@@ -171,6 +192,31 @@ input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
   border-radius: 8px;
   margin-bottom: 16px;
   background: #fafafa;
+}
+.locations-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.location-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px auto;
+  gap: 10px;
+  align-items: end;
+}
+.location-remove {
+  border: 1px solid #d7dce2;
+  background: #fff;
+  color: #73747b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.location-remove:hover {
+  border-color: #d33;
+  color: #d33;
 }
 
 .actions {
