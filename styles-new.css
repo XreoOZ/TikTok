@@ -238,6 +238,62 @@ body {
 .frame-menu.show {
   display: flex;
 }
+.preset-menu {
+  position: absolute !important;
+  top: 40px !important;
+  right: 165px !important;
+  width: 270px !important;
+  max-width: calc(100vw - 200px);
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  gap: 6px;
+  padding: 10px;
+}
+.preset-menu-title {
+  padding: 6px 8px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #111827;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.preset-menu-item {
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px 12px;
+  text-align: left;
+  font-family: inherit;
+  color: #161823;
+  cursor: pointer;
+}
+.preset-menu-item:hover {
+  background: #f1f5f9;
+}
+.preset-menu-item span,
+.preset-menu-item small {
+  display: block;
+}
+.preset-menu-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.preset-menu-item small {
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+.preset-menu-empty {
+  padding: 12px 8px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.35;
+}
 .frame-menu-btn {
   background: none;
   border: none;
@@ -1922,7 +1978,7 @@ body {
 .promote-card {
   background: #ffffff;
   border-radius: 16px;
-  margin: 10px 12px 20px;
+  margin: 10px 12px;
   padding: 16px 18px;
   display: flex; align-items: center;
   justify-content: space-between;
@@ -1936,6 +1992,47 @@ body {
   margin-bottom: 3px;
 }
 .promo-sub { font-size: 12px; color: #888; }
+
+.other-posts-card {
+  background: #ffffff;
+  border-radius: 16px;
+  margin: 10px 12px 20px;
+  padding: 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.other-posts-title {
+  color: #161823;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+.other-posts-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.other-post-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: block;
+  background: #e7e7e7;
+}
+.other-post-thumb img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.other-post-thumb.is-empty {
+  background: #eeeeee;
+}
 
 /* ══ ANDROID NAV BAR ══ */
 .android-nav {

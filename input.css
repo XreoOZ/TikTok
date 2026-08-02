@@ -176,9 +176,50 @@ input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
 .actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 16px;
   margin-top: 32px;
   padding-bottom: 60px;
+}
+.preset-save-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  min-width: 260px;
+}
+.preset-save-row input {
+  max-width: 220px;
+}
+.other-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+.other-post-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.other-post-preview {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px dashed #c9d2dc;
+  border-radius: 12px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+.other-post-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .btn-primary {
   background: var(--primary);

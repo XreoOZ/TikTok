@@ -108,6 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvasZoomLabel = document.getElementById("canvasZoomLabel");
   const canvasZoomOutBtn = document.getElementById("canvasZoomOut");
   const canvasZoomInBtn = document.getElementById("canvasZoomIn");
+  const DATA_PRESETS_STORAGE_KEY = "tiktokMockupDataPresetsV1";
   let canvasZoom = 0.85;
   try {
     const savedZoom = parseFloat(localStorage.getItem(CANVAS_ZOOM_STORAGE_KEY));
@@ -256,6 +257,94 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   initToolsPanelDrag();
+
+  function readDataPresets() {
+    try {
+      const presets = JSON.parse(localStorage.getItem(DATA_PRESETS_STORAGE_KEY) || "[]");
+      return Array.isArray(presets) ? presets.filter(preset => preset && preset.data) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function formatPresetMeta(preset) {
+    const rawDate = preset && (preset.updatedAt || preset.createdAt);
+    if (!rawDate) return "Klik untuk pakai";
+    const date = new Date(rawDate);
+    if (Number.isNaN(date.getTime())) return "Klik untuk pakai";
+    return `Updated ${date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}`;
+  }
+
+  function initDataPresetMenu() {
+    const btn = document.getElementById("presetMenuBtn");
+    const menu = document.getElementById("presetMenu");
+    if (!btn || !menu) return;
+
+    function renderPresetMenu() {
+      const presets = readDataPresets();
+      menu.replaceChildren();
+
+      const title = document.createElement("div");
+      title.className = "preset-menu-title";
+      title.textContent = "Preset Data";
+      menu.appendChild(title);
+
+      if (!presets.length) {
+        const empty = document.createElement("div");
+        empty.className = "preset-menu-empty";
+        empty.textContent = "Belum ada preset. Bikin dari Input Data > Save Preset.";
+        menu.appendChild(empty);
+        return;
+      }
+
+      presets.forEach(preset => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "preset-menu-item";
+
+        const name = document.createElement("span");
+        name.textContent = String(preset.name || "Preset tanpa nama").trim() || "Preset tanpa nama";
+
+        const meta = document.createElement("small");
+        meta.textContent = formatPresetMeta(preset);
+
+        item.append(name, meta);
+        item.addEventListener("click", () => {
+          try {
+            localStorage.setItem("tiktokMockupData", JSON.stringify(preset.data));
+            menu.classList.remove("show");
+            btn.textContent = "Preset Dipakai";
+            refreshInputDataFromStorage();
+            if (typeof updateTikTokFeedMetrics === "function") updateTikTokFeedMetrics();
+            setTimeout(() => window.location.reload(), 120);
+          } catch (err) {
+            alert("Preset gagal dipakai. Data preset rusak atau storage browser diblokir.");
+          }
+        });
+
+        menu.appendChild(item);
+      });
+    }
+
+    btn.addEventListener("click", event => {
+      event.stopPropagation();
+      const wasOpen = menu.classList.contains("show");
+      document.getElementById("frameMenu")?.classList.remove("show");
+      document.getElementById("sbMenu")?.classList.remove("show");
+      renderPresetMenu();
+      menu.classList.toggle("show", !wasOpen);
+    });
+
+    menu.addEventListener("click", event => event.stopPropagation());
+
+    document.addEventListener("click", event => {
+      if (!menu.contains(event.target) && event.target !== btn) {
+        menu.classList.remove("show");
+      }
+    });
+  }
+
+  initDataPresetMenu();
 
   let fadeTimeout;
   function resetFade() {
@@ -873,6 +962,31 @@ document.addEventListener("DOMContentLoaded", () => {
           });
           sqList.innerHTML = html;
         }
+      }
+    }
+
+    const otherPostsThumbs = document.getElementById("otherPostsThumbs");
+    if (otherPostsThumbs) {
+      const otherPosts = Array.isArray(inputData && inputData.otherPosts)
+        ? inputData.otherPosts
+        : [];
+      otherPostsThumbs.replaceChildren();
+
+      for (let i = 0; i < 3; i++) {
+        const thumb = document.createElement("span");
+        thumb.className = "other-post-thumb";
+
+        const src = typeof otherPosts[i] === "string" ? otherPosts[i].trim() : "";
+        if (src) {
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = `Other post ${i + 1}`;
+          thumb.appendChild(img);
+        } else {
+          thumb.classList.add("is-empty");
+        }
+
+        otherPostsThumbs.appendChild(thumb);
       }
     }
   }
@@ -1779,7 +1893,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return Math.max(0, Math.min(100, value));
   }
 
-  function updateScrubberUI(pct, skipSync = false) {
+  function updateScrubberUI(pct, skipSync = false, snappedSecond = null) {
     pct = Math.max(0, Math.min(1, pct));
     scrubPct = pct;
 
@@ -1788,7 +1902,10 @@ document.addEventListener("DOMContentLoaded", () => {
     scrubFill.style.width = px + "px";
     scrubThumb.style.transform = `translate(${px}px, -50%)`;
 
-    const sec = pct * TOTAL_SEC;
+    const rawSec = pct * TOTAL_SEC;
+    const sec = Number.isFinite(snappedSecond)
+      ? Math.max(0, Math.min(TOTAL_SEC, snappedSecond))
+      : rawSec;
     const m = Math.floor(sec / 60);
     const s = Math.floor(sec % 60);
     const retPct = retentionAtTime(sec);
@@ -1804,7 +1921,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const chartY = 70 - ((retPct / 100) * 55);
-    const chartX = CURVE_X0 + (pct * CURVE_RANGE);
+    const chartPct = Number.isFinite(snappedSecond) && TOTAL_SEC > 0
+      ? sec / TOTAL_SEC
+      : pct;
+    const chartX = CURVE_X0 + (chartPct * CURVE_RANGE);
 
     try {
       retCLine.setAttribute("x1", chartX);
@@ -1849,7 +1969,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const flooredSec = Math.floor(retVid.currentTime);
       scrubPct = flooredSec / TOTAL_SEC;
       if (scrubPct >= 1) { scrubPct = 1; stopPlay(); }
-      updateScrubberUI(scrubPct, true);
+      updateScrubberUI(scrubPct, true, flooredSec);
     }
   });
 

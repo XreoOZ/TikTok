@@ -167,6 +167,116 @@ document.addEventListener("DOMContentLoaded", () => {
     return picked;
   }
 
+  const OTHER_POST_COUNT = 3;
+
+  function normalizeOtherPostValue(entry) {
+    if (!entry) return "";
+    if (typeof entry === "string") return entry.trim();
+    if (typeof entry === "object") {
+      return String(entry.src || entry.url || entry.dataUrl || "").trim();
+    }
+    return "";
+  }
+
+  function normalizeOtherPosts(list) {
+    return normalizeListLength(
+      Array.isArray(list) ? list.map(normalizeOtherPostValue) : [],
+      OTHER_POST_COUNT,
+      ""
+    );
+  }
+
+  function fileToThumbnailDataUrl(file, maxSize = 180, quality = 0.86) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(reader.error || new Error("Could not read image file"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Could not decode image file"));
+        img.onload = () => {
+          const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            reject(new Error("Could not create canvas for thumbnail"));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          try {
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function videoFileToThumbnailDataUrl(file, maxSize = 180, quality = 0.86) {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      const objectUrl = URL.createObjectURL(file);
+      let settled = false;
+      let timeoutId = null;
+
+      const cleanup = () => {
+        clearTimeout(timeoutId);
+        video.removeEventListener("loadeddata", drawFrame);
+        video.removeEventListener("error", handleError);
+        video.removeAttribute("src");
+        video.load();
+        URL.revokeObjectURL(objectUrl);
+      };
+
+      const finish = (value, isError = false) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        isError ? reject(value) : resolve(value);
+      };
+
+      function drawFrame() {
+        if (!video.videoWidth || !video.videoHeight) return;
+
+        const scale = Math.min(maxSize / video.videoWidth, maxSize / video.videoHeight, 1);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+        canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          finish(new Error("Could not create canvas for video thumbnail"), true);
+          return;
+        }
+
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        try {
+          finish(canvas.toDataURL("image/jpeg", quality));
+        } catch (err) {
+          finish(err, true);
+        }
+      }
+
+      function handleError() {
+        finish(new Error("Could not decode video file"), true);
+      }
+
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.addEventListener("loadeddata", drawFrame, { once: true });
+      video.addEventListener("error", handleError, { once: true });
+      timeoutId = setTimeout(() => {
+        finish(new Error("Timed out while reading first video frame"), true);
+      }, 5000);
+      video.src = objectUrl;
+      video.load();
+    });
+  }
+
   // Track manual input changes
   document.addEventListener("input", (e) => {
     if (e.target && e.target.tagName === "INPUT") {
@@ -223,6 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
         { label: "Germany", pct: 1.3 }
       ]
     },
+    otherPosts: ["", "", ""],
     statusBarIcons: {
       // Left side
       vpn: false, location: false, lock: false, dnd: false,
@@ -252,6 +363,8 @@ document.addEventListener("DOMContentLoaded", () => {
   currentData.feedText = { ...DEFAULT_DATA.feedText, ...(currentData.feedText || {}) };
   currentData.numDays = clampNumDays(currentData.numDays || (currentData.dates && currentData.dates.length) || DEFAULT_DATA.numDays);
   currentData.dates = normalizeListLength(currentData.dates, currentData.numDays, "");
+  currentData.otherPosts = normalizeOtherPosts(currentData.otherPosts || DEFAULT_DATA.otherPosts);
+  let otherPostsState = currentData.otherPosts.slice();
 
   // Initialize UI
   if (inputData && inputData.videoInfo) {
@@ -272,6 +385,55 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("feed-description").value = currentData.feedText.description;
   document.getElementById("feed-views-suffix").value = currentData.feedText.viewsSuffix;
   document.getElementById("feed-privacy").value = currentData.feedText.privacyText;
+
+  function renderOtherPostPreview(index) {
+    const preview = document.getElementById(`other-post-preview-${index + 1}`);
+    if (!preview) return;
+    const src = otherPostsState[index] || "";
+    if (src) {
+      preview.innerHTML = `<img src="${src}" alt="Other post ${index + 1}">`;
+    } else {
+      preview.innerHTML = `<span>Belum ada gambar</span>`;
+    }
+  }
+
+  function renderOtherPostPreviews() {
+    for (let i = 0; i < OTHER_POST_COUNT; i++) {
+      renderOtherPostPreview(i);
+    }
+  }
+
+  renderOtherPostPreviews();
+
+  const otherPostLoadTokens = Array(OTHER_POST_COUNT).fill(0);
+
+  for (let i = 1; i <= OTHER_POST_COUNT; i++) {
+    const input = document.getElementById(`other-post-file-${i}`);
+    if (!input) continue;
+    input.addEventListener("change", async (event) => {
+      const slot = i - 1;
+      const loadToken = ++otherPostLoadTokens[slot];
+      const file = event.target.files && event.target.files[0];
+      if (!file) {
+        otherPostsState[slot] = "";
+        renderOtherPostPreview(slot);
+        return;
+      }
+
+      try {
+        const dataUrl = file.type.startsWith("video/")
+          ? await videoFileToThumbnailDataUrl(file)
+          : await fileToThumbnailDataUrl(file);
+        if (loadToken !== otherPostLoadTokens[slot]) return;
+        otherPostsState[slot] = dataUrl;
+        renderOtherPostPreview(slot);
+      } catch (err) {
+        if (loadToken === otherPostLoadTokens[slot]) {
+          console.warn("Could not create other post thumbnail", err);
+        }
+      }
+    });
+  }
 
   if (currentData.trafficSources) {
     document.getElementById("ts-foryou").value = currentData.trafficSources.forYou;
@@ -528,8 +690,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Auto-calculation disabled per user request
 
-  // Save logic
-  document.getElementById("btn-save").addEventListener("click", () => {
+  const DATA_PRESETS_KEY = "tiktokMockupDataPresetsV1";
+
+  function readDataPresets() {
+    try {
+      const presets = JSON.parse(localStorage.getItem(DATA_PRESETS_KEY) || "[]");
+      return Array.isArray(presets) ? presets.filter(preset => preset && preset.data) : [];
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function writeDataPresets(presets) {
+    localStorage.setItem(DATA_PRESETS_KEY, JSON.stringify(presets));
+  }
+
+  function showSaveStatus(message, color = "#4CAF50") {
+    const msg = document.getElementById("save-msg");
+    if (!msg) return;
+    msg.textContent = message;
+    msg.style.color = color;
+    msg.style.display = "inline";
+  }
+
+  function buildMockupDataFromForm() {
     const previousData = readSavedMockupData() || {};
     const selectedNumDays = clampNumDays(numDaysInput ? numDaysInput.value : document.querySelectorAll(".inp-date").length);
     const dateValues = normalizeListLength(
@@ -570,7 +754,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(".metric-block").forEach(block => {
       const key = block.dataset.key;
-      const fallbackChart = normalizeListLength(currentData.metrics[key] && currentData.metrics[key].chart, selectedNumDays, 0);
+      const currentMetric = (currentData.metrics && currentData.metrics[key])
+        || (DEFAULT_DATA.metrics && DEFAULT_DATA.metrics[key])
+        || { chart: [] };
+      const fallbackChart = normalizeListLength(currentMetric.chart, selectedNumDays, 0);
       newData.metrics[key] = {
         val: block.querySelector(".m-val").value,
         chart: normalizeListLength(
@@ -634,6 +821,8 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
+    newData.otherPosts = otherPostsState.slice();
+
     if (previousData.statusBarIcons) {
       newData.statusBarIcons = { ...previousData.statusBarIcons };
     } else {
@@ -648,13 +837,79 @@ document.addEventListener("DOMContentLoaded", () => {
       newData.statusBarIconsOrder = previousData.statusBarIconsOrder.slice();
     }
 
-    localStorage.setItem("tiktokMockupData", JSON.stringify(newData));
-    currentData = newData;
-    
-    const btn = document.getElementById("btn-save");
-    btn.textContent = "Saved!";
-    setTimeout(() => { btn.textContent = "Save & Apply"; }, 1500);
-  });
+    return newData;
+  }
+
+  const saveBtn = document.getElementById("btn-save");
+  const savePresetBtn = document.getElementById("btn-save-preset");
+  const presetNameInput = document.getElementById("preset-name");
+
+  // Save logic
+  if (saveBtn) {
+    saveBtn.addEventListener("click", () => {
+      const newData = buildMockupDataFromForm();
+
+      localStorage.setItem("tiktokMockupData", JSON.stringify(newData));
+      currentData = newData;
+
+      const btn = saveBtn;
+      const originalText = btn.dataset.originalText || btn.textContent;
+      btn.dataset.originalText = originalText;
+      btn.textContent = "Saved!";
+      showSaveStatus("Saved successfully! You can go back to the mockup tab.");
+      setTimeout(() => { btn.textContent = originalText; }, 1500);
+    });
+  }
+
+  if (savePresetBtn) {
+    savePresetBtn.addEventListener("click", () => {
+      const typedName = presetNameInput ? presetNameInput.value.trim() : "";
+      const promptedName = typedName || (prompt("Nama preset?") || "").trim();
+      if (!promptedName) {
+        showSaveStatus("Preset batal disimpan karena namanya kosong.", "#d97706");
+        return;
+      }
+
+      const presetData = buildMockupDataFromForm();
+      const presets = readDataPresets();
+      const now = new Date().toISOString();
+      const existingIdx = presets.findIndex(preset =>
+        String(preset.name || "").trim().toLowerCase() === promptedName.toLowerCase()
+      );
+
+      if (existingIdx >= 0 && !confirm(`Preset "${promptedName}" sudah ada. Replace?`)) {
+        showSaveStatus("Preset batal diganti.", "#d97706");
+        return;
+      }
+
+      const previousPreset = existingIdx >= 0 ? presets[existingIdx] : null;
+      const nextPreset = {
+        id: previousPreset ? previousPreset.id : `preset-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: promptedName,
+        createdAt: previousPreset ? previousPreset.createdAt : now,
+        updatedAt: now,
+        data: presetData
+      };
+
+      if (existingIdx >= 0) {
+        presets[existingIdx] = nextPreset;
+      } else {
+        presets.unshift(nextPreset);
+      }
+
+      try {
+        writeDataPresets(presets);
+        if (presetNameInput) presetNameInput.value = promptedName;
+        const originalText = savePresetBtn.dataset.originalText || savePresetBtn.textContent;
+        savePresetBtn.dataset.originalText = originalText;
+        savePresetBtn.textContent = "Preset Saved!";
+        showSaveStatus(`Preset "${promptedName}" saved.`);
+        setTimeout(() => { savePresetBtn.textContent = originalText; }, 1500);
+      } catch (err) {
+        showSaveStatus("Preset gagal disimpan. Storage browser penuh atau diblokir.", "#dc2626");
+      }
+    });
+  }
 
   
   // btnAuto removed per user request
